@@ -1,4 +1,4 @@
-export const DEFAULT_WORKER_URL = 'https://casestudy-importer-behance.workers.dev';
+export const DEFAULT_WORKER_URL = 'https://casestudy-importer-behance.muddassir123015.workers.dev';
 export const PLUGIN_NAME = 'CaseStudy Importer for Behance';
 export const PRIVACY_PATH = '/privacy';
 

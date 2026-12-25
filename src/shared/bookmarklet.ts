@@ -5,7 +5,7 @@
  * normalized behance-to-figma-v1 JSON to clipboard, and pushes it to the local
  * companion server if reachable.
  */
-export function generateBrowserExtractorScript(proxyUrl = 'https://casestudy-importer-behance.workers.dev'): string {
+export function generateBrowserExtractorScript(proxyUrl = 'https://casestudy-importer-behance.muddassir123015.workers.dev'): string {
   const safeProxy = proxyUrl.replace(/\/+$/, '');
   const code = `(async function(){
   const PROXY = ${JSON.stringify(safeProxy)};
@@ -190,7 +190,7 @@ export function generateBrowserExtractorScript(proxyUrl = 'https://casestudy-imp
   return code;
 }
 
-export function generateBookmarkletHref(proxyUrl = 'https://casestudy-importer-behance.workers.dev'): string {
+export function generateBookmarkletHref(proxyUrl = 'https://casestudy-importer-behance.muddassir123015.workers.dev'): string {
   const script = generateBrowserExtractorScript(proxyUrl)
     .replace(/\n+/g, ' ')
     .replace(/\s{2,}/g, ' ')
