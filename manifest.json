@@ -1,9 +1,11 @@
 {
   "name": "Behance to Figma",
-  "id": "behance-to-figma-importer",
+  "id": "1718432822758099323",
   "api": "1.0.0",
   "main": "dist/code.js",
   "ui": "dist/ui.html",
+  "capabilities": [],
+  "enableProposedApi": false,
   "editorType": [
     "figma"
   ],

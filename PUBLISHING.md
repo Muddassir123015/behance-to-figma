@@ -4,30 +4,30 @@ Everything is deployed on your free Cloudflare Workers relay and synced to GitHu
 - **Relay URL**: `https://casestudy-importer-behance.muddassir123015.workers.dev`
 - **Health Check**: `https://casestudy-importer-behance.muddassir123015.workers.dev/api/health`
 - **Privacy Policy**: `https://casestudy-importer-behance.muddassir123015.workers.dev/privacy`
-- **GitHub Source**: `https://github.com/Muddassir123015/casestudy-importer-behance`
+- **GitHub Source**: `https://github.com/Muddassir123015/behance-to-figma`
 
 ---
 
 ## Part 1: Publish to Figma Community
 
 1. Open **Figma Desktop** → **Plugins & widgets → Development**.
-2. Hover over **Behance to Figma** (`/Users/mac/Documents/CaseStudy-Importer-Behance`) → **`⋯`** → **Publish…**
-3. If prompted to replace the placeholder `"id"`, let Figma generate a real numeric Plugin ID (or copy the ID from **New plugin…** into `manifest.json`).
-4. Upload artwork from `Documents/CaseStudy-Importer-Behance/assets/community/`:
+2. Hover over **Behance to Figma** (`/Users/mac/Documents/Behance to Figma`) → **`⋯`** → **Publish…**
+   *(Plugin ID `1718432822758099323` is already configured in `manifest.json`.)*
+3. Upload artwork from `Documents/Behance to Figma/assets/community/`:
    - **Icon (`128×128` PNG)**: `icon-128.png`
    - **Cover (`1920×960` PNG)**: `cover-1920x960.png`
    - **Slide 2 (`1920×960` PNG)**: `slide-2-workflow-1920x960.png`
    - **Slide 3 (`1920×960` PNG)**: `slide-3-features-1920x960.png`
    - **Slide 4 (`1920×960` PNG)**: `slide-4-marquee-1920x960.png`
-5. Listing metadata:
+4. Listing metadata:
    - **Name**: `Behance to Figma`
    - **Tagline**: `Import Behance case studies—4K images, animated GIFs, videos & photo grids—in exact hierarchy.`
    - **Category**: `Import` / `Productivity`
    - **Tags**: `behance`, `case study`, `portfolio`, `import`, `gif`, `video`, `moodboard`
    - **Privacy Policy URL**: `https://casestudy-importer-behance.muddassir123015.workers.dev/privacy`
-   - **Support URL**: `https://github.com/Muddassir123015/casestudy-importer-behance`
+   - **Support URL**: `https://github.com/Muddassir123015/behance-to-figma`
    - **Pricing**: Free
-6. **Review notes / disclosures** (include in description):
+5. **Review notes / disclosures** (include in description):
    - Independent community tool — not affiliated with Adobe/Behance or Figma.
    - Uses a free Cloudflare Workers relay solely to stream CORS-restricted media and store temporary 6-character Sync Codes (auto-deleted after 10 minutes).
    - No accounts, passwords, or cookies are collected.
@@ -40,9 +40,9 @@ Everything is deployed on your free Cloudflare Workers relay and synced to GitHu
 
 1. Go to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) (one-time \$5 Google registration fee).
 2. Click **New item** and upload:
-   - **`/Users/mac/Documents/CaseStudy-Importer-Behance/casestudy-capture-chrome-extension.zip`**
+   - **`/Users/mac/Documents/Behance to Figma/behance-to-figma-chrome-extension.zip`**
    - *(To rebuild the ZIP anytime: `npm run package:extension`)*
-3. Upload artwork from `Documents/CaseStudy-Importer-Behance/assets/chrome-web-store/`:
+3. Upload artwork from `Documents/Behance to Figma/assets/chrome-web-store/`:
    - **Icon (`128×128` PNG)**: `icon-128.png`
    - **Screenshot 1 (`1280×800` RGB PNG)**: `screenshot-1-workflow-1280x800.png`
    - **Screenshot 2 (`1280×800` RGB PNG)**: `screenshot-2-features-1280x800.png`
@@ -53,7 +53,7 @@ Everything is deployed on your free Cloudflare Workers relay and synced to GitHu
    - **Name**: `Behance to Figma`
    - **Summary**: `Capture open Behance case studies (4K images, GIFs, videos, photo grids) into a 6-character Sync Code for Figma.`
    - **Category**: `Productivity` / `Developer Tools`
-   - **Homepage URL**: `https://github.com/Muddassir123015/casestudy-importer-behance`
+   - **Homepage URL**: `https://github.com/Muddassir123015/behance-to-figma`
    - **Privacy Policy URL**: `https://casestudy-importer-behance.muddassir123015.workers.dev/privacy`
 5. **Privacy tab — Single Purpose & Permission Justifications** (copy & paste):
    - **Single purpose**: Captures the structure and public media URLs of the currently active Behance case study tab when clicked by the user, generating a temporary 6-character Sync Code to import into Figma.

@@ -3,7 +3,7 @@
   "name": "Behance to Figma",
   "version": "1.0.0",
   "description": "Capture open Behance case studies (4K images, GIFs, videos, photo grids) into a 6-character Sync Code for Figma.",
-  "homepage_url": "https://github.com/Muddassir123015/casestudy-importer-behance",
+  "homepage_url": "https://github.com/Muddassir123015/behance-to-figma",
   "permissions": ["activeTab", "scripting"],
   "host_permissions": [
     "https://casestudy-importer-behance.muddassir123015.workers.dev/*"
