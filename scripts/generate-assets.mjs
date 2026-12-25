@@ -213,7 +213,7 @@ const coverSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="9
   <rect x="208" y="274" width="56" height="24" rx="5" fill="#fff"/>
   <rect x="208" y="305" width="25" height="22" rx="4" fill="#fff" fill-opacity="0.85"/>
   <rect x="239" y="305" width="25" height="22" rx="4" fill="#93C5FD"/>
-  <text x="310" y="294" fill="#FFFFFF" font-family="Inter,-apple-system,sans-serif" font-size="38" font-weight="800">CaseStudy Importer</text>
+  <text x="310" y="294" fill="#FFFFFF" font-family="Inter,-apple-system,sans-serif" font-size="38" font-weight="800">Behance to Figma</text>
   <text x="310" y="332" fill="#94A3B8" font-family="Inter,-apple-system,sans-serif" font-size="22" font-weight="500">for Behance · Free &amp; Open Source</text>
   <rect x="190" y="400" width="560" height="84" rx="16" fill="#0F131C" stroke="#304578" stroke-width="2"/>
   <text x="220" y="452" fill="#93C5FD" font-family="ui-monospace,monospace" font-size="30" font-weight="700" letter-spacing="4">SYNC: K7X-4M9</text>

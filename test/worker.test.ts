@@ -42,7 +42,7 @@ describe('Cloudflare Worker core', () => {
     assert.equal(landing.status, 200);
     assert.equal(landing.headers.get('x-frame-options'), 'DENY');
     assert.equal(landing.headers.get('x-content-type-options'), 'nosniff');
-    assert.match(await landing.text(), /CaseStudy Importer for Behance/);
+    assert.match(await landing.text(), /Behance to Figma/);
 
     const privacy = await handleWorkerFetch(
       new Request('https://relay.example.workers.dev/privacy'),

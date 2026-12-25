@@ -1,4 +1,4 @@
-# CaseStudy Importer for Behance
+# Behance to Figma
 
 A free, open-source **Figma Community plugin** paired with a **zero-cost Cloudflare Workers relay** and a **1-click Companion Chrome Extension (MV3)** that imports Behance case studies—**images, animated GIFs, native videos, multi-column photo grids, text blocks, embeds, and canvas background/spacing**—into Figma in the exact same hierarchy.
 

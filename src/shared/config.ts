@@ -1,5 +1,5 @@
 export const DEFAULT_WORKER_URL = 'https://casestudy-importer-behance.muddassir123015.workers.dev';
-export const PLUGIN_NAME = 'CaseStudy Importer for Behance';
+export const PLUGIN_NAME = 'Behance to Figma';
 export const PRIVACY_PATH = '/privacy';
 
 export function normalizeSyncCode(raw: string): string | null {

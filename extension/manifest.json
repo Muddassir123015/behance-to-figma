@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "CaseStudy Capture for Behance → Figma",
+  "name": "Behance to Figma",
   "version": "1.0.0",
   "description": "Capture open Behance case studies (4K images, GIFs, videos, photo grids) into a 6-character Sync Code for Figma.",
   "homepage_url": "https://github.com/Muddassir123015/casestudy-importer-behance",
@@ -10,7 +10,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Capture for Figma",
+    "default_title": "Behance to Figma",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",

@@ -1,5 +1,5 @@
 {
-  "name": "CaseStudy Importer for Behance",
+  "name": "Behance to Figma",
   "id": "behance-to-figma-importer",
   "api": "1.0.0",
   "main": "dist/code.js",

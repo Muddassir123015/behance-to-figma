@@ -367,7 +367,7 @@ export async function handleWorkerFetch(
           code: 'CHALLENGE_REQUIRED',
           status: upstream.status,
           message:
-            'Behance requested browser verification for direct fetch. Open the case study in Chrome and click the CaseStudy Capture extension for an instant Sync Code.',
+            'Behance requested browser verification for direct fetch. Open the case study in Chrome and click the Behance to Figma Chrome extension for an instant Sync Code.',
         });
       }
 
