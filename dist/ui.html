@@ -7,22 +7,23 @@
     <style>
 :root {
   --bg: var(--figma-color-bg, #1e1e1e);
-  --bg-secondary: var(--figma-color-bg-secondary, #2c2c2c);
-  --bg-hover: var(--figma-color-bg-hover, #383838);
-  --border: var(--figma-color-border, #3e3e3e);
-  --text: var(--figma-color-text, #f5f5f5);
-  --text-secondary: var(--figma-color-text-secondary, #b3b3b3);
-  --text-tertiary: var(--figma-color-text-tertiary, #8c8c8c);
+  --surface: var(--figma-color-bg-secondary, #272729);
+  --surface-hover: var(--figma-color-bg-hover, #323236);
+  --border: var(--figma-color-border, rgba(255, 255, 255, 0.1));
+  --text: var(--figma-color-text, #f5f5f7);
+  --text-2: var(--figma-color-text-secondary, #a1a1aa);
+  --text-3: var(--figma-color-text-tertiary, #71717a);
   --brand: #1769ff;
-  --brand-hover: #0057ff;
-  --brand-soft: rgba(23, 105, 255, 0.16);
-  --success: #14ae5c;
-  --success-soft: rgba(20, 174, 92, 0.15);
-  --warning: #f2994a;
-  --warning-soft: rgba(242, 153, 74, 0.14);
-  --danger: #f24822;
-  --danger-soft: rgba(242, 72, 34, 0.14);
-  --radius: 8px;
+  --brand-hover: #0d5be6;
+  --brand-soft: rgba(23, 105, 255, 0.14);
+  --brand-text: #6ea8ff;
+  --ok: #16a34a;
+  --ok-soft: rgba(22, 163, 74, 0.14);
+  --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.14);
+  --err: #ef4444;
+  --err-soft: rgba(239, 68, 68, 0.14);
+  --r: 10px;
 }
 
 * {
@@ -42,10 +43,11 @@ html, body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  padding: 14px;
-  gap: 12px;
+  padding: 16px;
+  gap: 14px;
 }
 
+/* Header */
 .header {
   display: flex;
   align-items: center;
@@ -60,155 +62,182 @@ html, body {
 }
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 7px;
-  background: linear-gradient(135deg, #1769ff, #5b8eff);
-  color: #fff;
-  font-weight: 800;
-  font-size: 13px;
+  background: linear-gradient(135deg, #1769ff, #5b7cff);
   display: grid;
   place-items: center;
-  letter-spacing: -0.04em;
-  box-shadow: 0 2px 8px rgba(23, 105, 255, 0.35);
+  flex-shrink: 0;
 }
 
 .brand-title {
   font-size: 13px;
-  font-weight: 700;
-  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
-.brand-sub {
-  font-size: 10px;
-  color: var(--text-tertiary);
-}
-
-.server-pill {
+.relay-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
+  gap: 5px;
+  padding: 3px 8px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
 
-.server-pill:hover {
-  background: var(--bg-hover);
+.relay-btn:hover {
+  background: var(--surface);
+  color: var(--text-2);
 }
 
 .status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--text-tertiary);
+  background: var(--text-3);
 }
 
-.server-pill.online {
-  border-color: rgba(20, 174, 92, 0.4);
-  background: var(--success-soft);
-  color: var(--success);
+.relay-btn.online {
+  color: var(--ok);
+  border-color: rgba(22, 163, 74, 0.28);
 }
 
-.server-pill.online .status-dot {
-  background: var(--success);
+.relay-btn.online .status-dot {
+  background: var(--ok);
 }
 
-.tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 3px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.tab-btn {
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  font-weight: 600;
-  padding: 6px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.tab-btn.active {
-  background: var(--bg);
-  color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-
-.panel {
+/* Views */
+.view {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.hidden {
-  display: none !important;
-}
-
-.field {
+.input-block {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 18px;
 }
 
 .field-label {
   font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary);
+  font-weight: 500;
+  color: var(--text-2);
 }
 
-.input, .textarea {
+.mode-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.smart-input {
   width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--r);
   border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--bg-secondary);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
-  padding: 8px 10px;
+  font-size: 12.5px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.input:focus, .textarea:focus {
+.smart-input::placeholder {
+  color: var(--text-3);
+}
+
+.smart-input:focus {
   border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.smart-input.is-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.helper-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.sub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sub-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 .textarea {
-  min-height: 86px;
+  width: 100%;
+  min-height: 78px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: 10.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
   resize: vertical;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10.5px;
+  outline: none;
 }
 
+.textarea:focus {
+  border-color: var(--brand);
+}
+
+/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
   border: 1px solid transparent;
-  border-radius: 7px;
   font: inherit;
+  font-size: 12px;
   font-weight: 600;
-  padding: 8px 12px;
   cursor: pointer;
-  transition: background 0.15s, opacity 0.15s;
   text-decoration: none;
+  transition: background 0.15s, opacity 0.15s, border-color 0.15s;
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -222,240 +251,270 @@ html, body {
 }
 
 .btn-secondary {
-  background: var(--bg-secondary);
+  height: 32px;
+  background: var(--surface);
   border-color: var(--border);
   color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
-.btn-ghost {
-  background: transparent;
-  color: var(--text-secondary);
-  padding: 5px 8px;
-}
-
-.btn-ghost:hover {
-  background: var(--bg-secondary);
-  color: var(--text);
+.bookmarklet-link {
+  border-style: dashed;
 }
 
 .btn-row {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
 .btn-row > * {
   flex: 1;
 }
 
-.hint {
+.text-btn, .text-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
   font-size: 11px;
-  color: var(--text-tertiary);
-  line-height: 1.4;
+  font-weight: 500;
+  color: var(--text-2);
+  cursor: pointer;
+  text-decoration: none;
 }
 
+.text-btn:hover, .text-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.sep {
+  color: var(--text-3);
+  opacity: 0.6;
+}
+
+/* Banner */
 .banner {
   padding: 9px 11px;
-  border-radius: 7px;
+  border-radius: 8px;
   font-size: 11px;
   line-height: 1.4;
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .banner.warning {
-  background: var(--warning-soft);
-  border-color: rgba(242, 153, 74, 0.35);
-  color: var(--warning);
+  background: var(--warn-soft);
+  border-color: rgba(217, 119, 6, 0.3);
+  color: var(--warn);
 }
 
 .banner.error {
-  background: var(--danger-soft);
-  border-color: rgba(242, 72, 34, 0.35);
-  color: var(--danger);
+  background: var(--err-soft);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: var(--err);
 }
 
 .banner.success {
-  background: var(--success-soft);
-  border-color: rgba(20, 174, 92, 0.35);
-  color: var(--success);
+  background: var(--ok-soft);
+  border-color: rgba(22, 163, 74, 0.3);
+  color: var(--ok);
 }
 
-.capture-step {
-  padding: 9px 10px;
+.banner-action {
+  align-self: flex-start;
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+/* Preview Card */
+.card {
+  padding: 13px;
+  border-radius: var(--r);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-secondary);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 11px;
 }
 
-.step-title {
+.preview-top {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.step-num {
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: var(--brand-soft);
-  color: #6ea8ff;
-  font-size: 10px;
+.preview-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.study-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.study-meta {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
   display: grid;
   place-items: center;
+  flex-shrink: 0;
 }
 
-.bookmarklet-link {
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+/* Options disclosure */
+.options-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
   font-size: 11px;
-  text-align: center;
-  padding: 6px 10px;
-  border-style: dashed;
+  font-weight: 500;
+  padding: 8px 0 0;
+  cursor: pointer;
 }
 
-.card {
-  padding: 11px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-secondary);
+.options-toggle:hover {
+  color: var(--text);
+}
+
+.chevron {
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+.options-body {
   display: flex;
   flex-direction: column;
   gap: 9px;
 }
 
-.study-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+.opt-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
-.study-title {
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.25;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.study-author {
-  font-size: 11px;
-  color: var(--text-tertiary);
-  margin-top: 2px;
-}
-
-.canvas-swatch {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 6px;
-  border-radius: 5px;
-  border: 1px solid var(--border);
+.mini-label {
   font-size: 10px;
-  font-family: ui-monospace, monospace;
-  color: var(--text-secondary);
-  flex-shrink: 0;
+  font-weight: 500;
+  color: var(--text-3);
 }
 
-.swatch-box {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+.input-sm {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  outline: none;
 }
 
-.badges {
+.input-sm:focus {
+  border-color: var(--brand);
+}
+
+/* Minimal pill toggle chips */
+.chip-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
 }
 
-.badge {
-  padding: 3px 7px;
-  border-radius: 5px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
+.chip {
+  position: relative;
+  cursor: pointer;
 }
 
-.badge.highlight {
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip span {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-3);
+  font-size: 10.5px;
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.chip input:checked + span {
   background: var(--brand-soft);
   border-color: rgba(23, 105, 255, 0.35);
-  color: #7ab0ff;
+  color: var(--brand-text);
 }
 
-.options-toggle {
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.options-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 6px;
-  border-top: 1px solid var(--border);
-}
-
-.inline-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.checks {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px 8px;
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
+/* Progress */
 .progress-card {
-  padding: 10px 11px;
+  padding: 13px;
+  border-radius: var(--r);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-secondary);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .progress-top {
   display: flex;
   justify-content: space-between;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--text-2);
 }
 
-.progress-bar {
+.progress-track {
   width: 100%;
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
   background: var(--bg);
   overflow: hidden;
@@ -464,256 +523,272 @@ html, body {
 .progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #1769ff, #5b8eff);
+  border-radius: 999px;
+  background: var(--brand);
   transition: width 0.2s ease;
 }
 
+.cancel-btn {
+  align-self: flex-end;
+  color: var(--text-3);
+}
+
+/* Completion report */
+.report-card {
+  padding: 13px;
+  border-radius: var(--r);
+  border: 1px solid rgba(22, 163, 74, 0.3);
+  background: var(--ok-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.check-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ok);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.warnings-wrap summary {
+  font-size: 10.5px;
+  color: var(--warn);
+  cursor: pointer;
+}
+
 .warnings-list {
-  margin: 0;
+  margin: 5px 0 0;
   padding-left: 16px;
   font-size: 10.5px;
-  color: var(--text-secondary);
-  max-height: 90px;
+  color: var(--text-2);
+  max-height: 76px;
   overflow-y: auto;
 }
 
+/* Footer */
 .footer {
   margin-top: auto;
-  padding-top: 6px;
-  font-size: 10px;
-  color: var(--text-tertiary);
-  text-align: center;
-  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 4px;
+  font-size: 10.5px;
 }
 
 .footer-link {
-  color: var(--text-secondary);
+  color: var(--text-3);
+  text-decoration: none;
+}
+
+.footer-link:hover {
+  color: var(--text-2);
   text-decoration: underline;
 }
 
-.sync-row {
-  display: flex;
-  gap: 6px;
-}
-
-.sync-input {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-align: center;
-}
-
-.divider-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 10px;
-  color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin: 2px 0;
-}
-
-.divider-row::before,
-.divider-row::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border);
+.hidden {
+  display: none !important;
 }
 
 </style>
   </head>
   <body>
     <div class="app">
+      <!-- Minimal Header -->
       <header class="header">
         <div class="brand">
-          <div class="brand-mark">CS</div>
-          <div>
-            <div class="brand-title">CaseStudy Importer</div>
-            <div class="brand-sub">for Behance · Images · GIFs · Videos</div>
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="12" height="5" rx="1.5" fill="white"/>
+              <rect x="2" y="9" width="5.2" height="5" rx="1.4" fill="white" fill-opacity="0.85"/>
+              <rect x="8.8" y="9" width="5.2" height="5" rx="1.4" fill="#BFDBFE"/>
+            </svg>
           </div>
+          <span class="brand-title">CaseStudy Importer</span>
         </div>
-        <button id="serverStatusBtn" class="server-pill" title="Click to re-check sync & media relay">
+        <button id="serverStatusBtn" class="relay-btn" title="Checking relay status…">
           <span class="status-dot"></span>
-          <span id="serverStatusText">Checking…</span>
+          <span id="serverStatusText">Online</span>
         </button>
       </header>
 
-      <nav class="tabs" role="tablist">
-        <button id="tabLink" class="tab-btn active" role="tab" aria-selected="true">Import</button>
-        <button id="tabCapture" class="tab-btn" role="tab" aria-selected="false">Extension &amp; Paste</button>
-      </nav>
-
-      <!-- Tab 1: Sync Code + URL Import -->
-      <section id="panelLink" class="panel" role="tabpanel">
-        <div class="field">
-          <label class="field-label" for="syncCodeInput">Sync Code from Companion Chrome Extension</label>
-          <div class="sync-row">
-            <input
-              id="syncCodeInput"
-              class="input sync-input"
-              type="text"
-              maxlength="7"
-              placeholder="K7X-4M9"
-              autocomplete="off"
-            />
-            <button id="loadCodeBtn" class="btn btn-primary" style="flex:0 0 auto;min-width:96px;">Load Code</button>
+      <!-- Primary Smart Input View -->
+      <main id="primaryView" class="view">
+        <div class="input-block">
+          <div class="label-row">
+            <label class="field-label" for="smartInput">Sync Code or Behance link</label>
+            <span id="modePill" class="mode-pill hidden"></span>
           </div>
-        </div>
-
-        <div class="divider-row"><span>or paste Behance link</span></div>
-
-        <div class="field">
-          <label class="field-label" for="behanceUrlInput">Behance Case Study URL</label>
           <input
-            id="behanceUrlInput"
-            class="input"
-            type="url"
-            placeholder="https://www.behance.net/gallery/123456789/Case-Study"
+            id="smartInput"
+            class="smart-input"
+            type="text"
+            placeholder="Paste K7X-4M9 or behance.net/gallery/…"
             autocomplete="off"
+            spellcheck="false"
           />
+          <button id="loadBtn" class="btn btn-primary">Load Case Study</button>
         </div>
-        <button id="fetchUrlBtn" class="btn btn-secondary">Fetch URL</button>
-        <div class="hint">
-          Direct URL fetches may be blocked by Behance browser verification. Use the 1-click Chrome Extension for guaranteed imports of images, GIFs, videos, and exact grids.
+
+        <div class="helper-row">
+          <span>Need a code?</span>
+          <a
+            class="text-link"
+            href="https://github.com/Muddassir123015/casestudy-importer-behance"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Chrome Extension</a>
+          <span class="sep">·</span>
+          <button id="openManualBtn" class="text-btn" type="button">Bookmarklet / Paste</button>
         </div>
+      </main>
+
+      <!-- Manual Capture / Bookmarklet View (hidden by default) -->
+      <section id="manualView" class="view hidden">
+        <div class="sub-header">
+          <button id="backManualBtn" class="text-btn" type="button">← Back</button>
+          <span class="sub-title">Bookmarklet or Paste</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="copyScriptBtn" class="btn btn-secondary">Copy Script</button>
+          <a id="bookmarkletLink" class="btn btn-secondary bookmarklet-link" href="#">Drag Bookmarklet</a>
+        </div>
+
+        <textarea
+          id="pasteInput"
+          class="textarea"
+          placeholder="Or paste capture JSON / Behance HTML here…"
+        ></textarea>
+        <button id="parsePasteBtn" class="btn btn-primary">Parse &amp; Preview</button>
       </section>
 
-      <!-- Tab 2: Companion Extension, Bookmarklet & Paste -->
-      <section id="panelCapture" class="panel hidden" role="tabpanel">
-        <div class="capture-step">
-          <div class="step-title">
-            <span class="step-num">1</span>
-            <span>Recommended: 1-Click Chrome Extension</span>
-          </div>
-          <div class="hint">
-            Open your Behance case study in Chrome, click the <strong>CaseStudy Capture</strong> extension icon, and paste the 6-character Sync Code into the <strong>Import</strong> tab.
-          </div>
-        </div>
-
-        <div class="capture-step">
-          <div class="step-title">
-            <span class="step-num">2</span>
-            <span>Or use Bookmarklet / Console Script</span>
-          </div>
-          <div class="btn-row">
-            <button id="copyScriptBtn" class="btn btn-secondary">Copy Console Script</button>
-            <a id="bookmarkletLink" class="btn btn-secondary bookmarklet-link" href="#">Drag Bookmarklet</a>
-          </div>
-          <div class="hint">
-            Drag to your bookmarks bar or paste into DevTools Console on the Behance page to get a Sync Code or copy JSON automatically.
-          </div>
-        </div>
-
-        <div class="capture-step">
-          <div class="step-title">
-            <span class="step-num">3</span>
-            <span>Or paste JSON / HTML directly</span>
-          </div>
-          <textarea
-            id="pasteInput"
-            class="textarea"
-            placeholder='Paste extracted behance-to-figma-v1 JSON, #beconfig-store_state JSON, or full page HTML here…'
-          ></textarea>
-          <button id="parsePasteBtn" class="btn btn-primary">Parse &amp; Preview</button>
-        </div>
-      </section>
-
-      <!-- Status Banner -->
-      <div id="statusBanner" class="banner hidden">
+      <!-- Transient Inline Status Banner -->
+      <div id="statusBanner" class="banner hidden" role="status">
         <span id="statusBannerText"></span>
-        <button id="bannerActionBtn" class="btn btn-secondary hidden" style="align-self:flex-start;padding:5px 9px;font-size:11px;"></button>
+        <button id="bannerActionBtn" class="text-btn banner-action hidden" type="button"></button>
       </div>
 
-      <!-- Case Study Preview & Options -->
+      <!-- Loaded Case Study Preview -->
       <section id="previewCard" class="card hidden">
-        <div class="study-header">
-          <div style="min-width:0;">
+        <div class="preview-top">
+          <div class="preview-info">
             <div id="studyTitle" class="study-title">—</div>
-            <div id="studyAuthor" class="study-author">—</div>
+            <div id="studyMeta" class="study-meta">—</div>
           </div>
-          <div class="canvas-swatch" title="Detected canvas background color">
-            <span id="swatchBox" class="swatch-box"></span>
-            <span id="swatchText">#FFFFFF</span>
+          <div class="swatch" title="Detected canvas background">
+            <span id="swatchBox" class="swatch-dot"></span>
           </div>
         </div>
 
-        <div id="studyBadges" class="badges"></div>
-
-        <button id="optionsToggleBtn" class="options-toggle" type="button">
-          <span>Import Options</span>
-          <span id="optionsChevron">▸</span>
+        <button id="optionsToggleBtn" class="options-toggle" type="button" aria-expanded="false">
+          <span>Options</span>
+          <span id="optionsChevron" class="chevron">▸</span>
         </button>
 
-        <div id="optionsBody" class="options-grid hidden">
-          <div class="inline-fields">
+        <div id="optionsBody" class="options-body hidden">
+          <div class="opt-row-2">
             <label class="field">
-              <span class="field-label">Canvas Width (px)</span>
-              <input id="optWidth" class="input" type="number" min="320" max="4000" step="20" value="1400" />
+              <span class="mini-label">Width (px)</span>
+              <input id="optWidth" class="input-sm" type="number" min="320" max="4000" step="20" value="1400" />
             </label>
             <label class="field">
-              <span class="field-label">Module Gap (px, auto if empty)</span>
-              <input id="optSpacing" class="input" type="number" min="0" max="400" step="2" placeholder="Auto" />
+              <span class="mini-label">Gap (px)</span>
+              <input id="optSpacing" class="input-sm" type="number" min="0" max="400" step="2" placeholder="Auto" />
             </label>
-          </div>
-
-          <div class="checks">
-            <label class="check"><input id="optImages" type="checkbox" checked /> Images</label>
-            <label class="check"><input id="optGifs" type="checkbox" checked /> Animated GIFs</label>
-            <label class="check"><input id="optVideos" type="checkbox" checked /> Videos (MP4/WebM)</label>
-            <label class="check"><input id="optText" type="checkbox" checked /> Text Blocks</label>
-            <label class="check"><input id="optEmbeds" type="checkbox" checked /> Embeds</label>
-            <label class="check"><input id="optSlice" type="checkbox" checked /> Slice &gt;4096px</label>
           </div>
 
           <label class="field">
-            <span class="field-label">Sync &amp; Media Relay URL</span>
-            <input id="optProxyUrl" class="input" type="url" value="https://casestudy-importer-behance.muddassir123015.workers.dev" />
+            <span class="mini-label">Image Quality</span>
+            <select id="optQuality" class="input-sm">
+              <option value="max" selected>Original / 4K (Sharpest)</option>
+              <option value="standard">Standard (1400px, Faster)</option>
+            </select>
           </label>
+
+          <div class="chip-grid">
+            <label class="chip"><input id="optImages" type="checkbox" checked /><span>Images</span></label>
+            <label class="chip"><input id="optGifs" type="checkbox" checked /><span>GIFs</span></label>
+            <label class="chip"><input id="optVideos" type="checkbox" checked /><span>Videos</span></label>
+            <label class="chip"><input id="optText" type="checkbox" checked /><span>Text</span></label>
+            <label class="chip"><input id="optEmbeds" type="checkbox" checked /><span>Embeds</span></label>
+            <label class="chip"><input id="optSlice" type="checkbox" checked /><span>Slice &gt;4k</span></label>
+          </div>
         </div>
 
         <button id="importBtn" class="btn btn-primary">Import to Figma</button>
       </section>
 
-      <!-- Progress -->
+      <!-- Minimal Progress View -->
       <section id="progressCard" class="progress-card hidden">
         <div class="progress-top">
-          <span id="progressLabel">Preparing import…</span>
+          <span id="progressLabel">Preparing…</span>
           <span id="progressPct">0%</span>
         </div>
-        <div class="progress-bar">
+        <div class="progress-track">
           <div id="progressFill" class="progress-fill"></div>
         </div>
-        <button id="cancelImportBtn" class="btn btn-secondary" style="align-self:flex-end;padding:5px 10px;font-size:11px;">Cancel</button>
+        <button id="cancelImportBtn" class="text-btn cancel-btn" type="button">Cancel</button>
       </section>
 
-      <!-- Final Report -->
-      <section id="reportCard" class="banner success hidden">
-        <strong id="reportTitle">Import complete</strong>
-        <span id="reportSummary"></span>
-        <ul id="reportWarnings" class="warnings-list hidden"></ul>
+      <!-- Minimal Completion Card -->
+      <section id="reportCard" class="report-card hidden">
+        <div class="report-head">
+          <span class="check-badge" aria-hidden="true">✓</span>
+          <div class="preview-info">
+            <div id="reportTitle" class="study-title">Imported to Figma</div>
+            <div id="reportSummary" class="study-meta">—</div>
+          </div>
+        </div>
+        <details id="reportWarnWrap" class="warnings-wrap hidden">
+          <summary id="reportWarnCount">Notes</summary>
+          <ul id="reportWarnings" class="warnings-list"></ul>
+        </details>
+        <button id="resetBtn" class="btn btn-secondary" type="button">Import Another</button>
       </section>
 
+      <!-- Calm 1-Line Footer -->
       <footer class="footer">
-        Native video fills require a paid Figma team · Starter plans get poster frames.
-        <br />
-        <a id="privacyLink" class="footer-link" href="https://casestudy-importer-behance.muddassir123015.workers.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
-        · Captures auto-delete after 10 min.
+        <a id="privacyLink" class="footer-link" href="https://casestudy-importer-behance.muddassir123015.workers.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+        <span class="sep">·</span>
+        <a class="footer-link" href="https://github.com/Muddassir123015/casestudy-importer-behance" target="_blank" rel="noopener noreferrer">Extension &amp; Source</a>
       </footer>
     </div>
     <script>
-"use strict";(()=>{function de(e="https://casestudy-importer-behance.muddassir123015.workers.dev"){let t=e.replace(/\/+$/,"");return`(async function(){
+"use strict";(()=>{function he(e="https://casestudy-importer-behance.muddassir123015.workers.dev"){let t=e.replace(/\/+$/,"");return`(async function(){
   const PROXY = ${JSON.stringify(t)};
+  const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
   const toHex = (c) => {
-    if (!c) return '#FFFFFF';
-    if (/^#[0-9a-f]{6}$/i.test(c)) return c.toUpperCase();
-    const m = c.match(/rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
-    if (!m) return '#FFFFFF';
+    if (!c) return '';
+    const s = String(c).trim();
+    if (/^#[0-9a-f]{6}$/i.test(s)) return s.toUpperCase();
+    const m = s.match(/rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)(?:\\s*,\\s*([\\d.]+))?/i);
+    if (!m || (m[4] !== undefined && Number(m[4]) === 0)) return '';
     return '#' + [m[1],m[2],m[3]].map(n => Math.max(0,Math.min(255,+n)).toString(16).padStart(2,'0')).join('').toUpperCase();
   };
+  const normUrl = (u) => {
+    if (!u || typeof u !== 'string') return '';
+    const t = u.trim();
+    if (!t || t.startsWith('data:') || t.startsWith('blob:')) return '';
+    return t.startsWith('//') ? 'https:' + t : (/^https?:\\/\\//i.test(t) ? t : '');
+  };
+  const isGif = (u) => /\\.gif(?:[?#]|$)/i.test(u || '');
+  const isModImg = (u) => /\\/project_modules\\/|mir-s3-cdn-cf\\.behance\\.net|mir-cdn\\.behance\\.net/i.test(u || '');
+  const isNoiseUrl = (u) => /\\/avatars?\\/|\\/profile_images\\/|blank\\.gif|1x1\\.|favicon/i.test(u || '');
+  const isNoiseEl = (el) => !el || !el.closest || Boolean(el.closest('header,nav,footer,aside,[class*="Comment"],[class*="Footer-"],[class*="MoreProjects"],[class*="RelatedProjects"],[class*="Sidebar"],[class*="Appreciate"],[class*="OwnerInfo"]'));
   const showToast = (msg, ok) => {
     const el = document.createElement('div');
     el.textContent = msg;
@@ -724,171 +799,82 @@ html, body {
       boxShadow:'0 10px 30px rgba(0,0,0,0.3)', border:'1px solid rgba(255,255,255,0.15)'
     });
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 4500);
+    setTimeout(() => el.remove(), 5000);
   };
-  const pickBestImg = (m) => {
-    const sizes = (m && m.sizes) || (m && m.image && m.image.sizes) || {};
-    const urls = [...Object.values(sizes), m && m.src, m && m.original].filter(u => typeof u === 'string' && u);
-    const isGif = /image\\/gif/i.test((m && m.mime_type) || '') || urls.some(u => /\\.gif(\\?|#|$)/i.test(u));
-    const keys = ['original','max_3840','fs','max_2800','max_1920','hd','max_1400','1400','max_1200','disp','max_800'];
-    const ordered = [];
-    if (isGif) urls.forEach(u => { if (/\\.gif(\\?|#|$)/i.test(u)) ordered.push(u); });
-    keys.forEach(k => { if (typeof sizes[k] === 'string') ordered.push(sizes[k]); });
-    urls.forEach(u => ordered.push(u));
-    const uniq = [...new Set(ordered.map(u => u.startsWith('//') ? 'https:' + u : u))];
-    if (!uniq.length) return null;
-    return {
-      url: uniq[0], fallbackUrls: uniq.slice(1), isGif,
-      width: Math.max(1, Math.round((m.dimensions && m.dimensions.original && m.dimensions.original.width) || m.width || m.flex_width || 1400)),
-      height: Math.max(1, Math.round((m.dimensions && m.dimensions.original && m.dimensions.original.height) || m.height || m.flex_height || 900))
-    };
-  };
+  const parseSrcset = (ss) => (ss || '').split(',').map(p => {
+    const [u, d] = p.trim().split(/\\s+/);
+    const score = d && d.endsWith('w') ? parseInt(d, 10) || 0 : (d && d.endsWith('x') ? parseFloat(d) * 1400 : 0);
+    return { url: normUrl(u), score };
+  }).filter(c => c.url).sort((a,b) => b.score - a.score);
 
-  let stateProject = null;
-  const stateEl = document.getElementById('beconfig-store_state');
-  if (stateEl && stateEl.textContent) {
-    try {
-      const s = JSON.parse(stateEl.textContent);
-      stateProject = (s.project && s.project.project) || s.project || null;
-    } catch (_) {}
-  }
-
-  const canvasEl = document.querySelector('#project-modules, .Project-modules-wrapper, [class*="Project-projectModules"], main');
-  const computedBg = canvasEl ? getComputedStyle(canvasEl).backgroundColor : getComputedStyle(document.body).backgroundColor;
-  const stateBg = stateProject && stateProject.styles && stateProject.styles.background && stateProject.styles.background.color;
-  const backgroundColor = toHex(stateBg || (computedBg && computedBg !== 'rgba(0, 0, 0, 0)' ? computedBg : '#FFFFFF'));
-
+  const root = document.querySelector('#project-modules,#project-canvas,[class*="Project-projectModules"],[class*="Project-modules-"],main') || document.body;
+  const idMatch = location.pathname.match(/\\/gallery\\/(\\d+)/i);
   const modules = [];
-  if (stateProject && Array.isArray(stateProject.modules) && stateProject.modules.length) {
-    stateProject.modules.forEach((m, i) => {
-      const id = String(m.id || ('mod-' + (i + 1)));
-      const t = String(m.type || '').toLowerCase();
-      if (t === 'image' || t === 'gif') {
-        const img = pickBestImg(m);
-        if (img) modules.push({
-          type: img.isGif || t === 'gif' ? 'gif' : 'image', id, order: i,
-          url: img.url, fallbackUrls: img.fallbackUrls, width: img.width, height: img.height,
-          alt: m.alt || m.caption || undefined, caption: m.caption || undefined,
-          fullBleed: !!m.full_bleed
-        });
-      } else if (t === 'media_collection' && Array.isArray(m.components)) {
-        const comps = m.components.map((c, j) => {
-          const img = pickBestImg(c);
-          if (!img) return null;
-          return {
-            type: img.isGif ? 'gif' : 'image', id: id + '-c' + j, order: j,
-            url: img.url, fallbackUrls: img.fallbackUrls, width: img.width, height: img.height,
-            flex_width: c.flex_width || undefined, row: c.row
-          };
-        }).filter(Boolean);
-        if (comps.length) modules.push({ type:'media_collection', id, order:i, components: comps, caption: m.caption || undefined, full_bleed: !!m.full_bleed });
-      } else if (t === 'video') {
-        const src = m.src || m.video_url || (Array.isArray(m.sources) && m.sources[0] && m.sources[0].src) || undefined;
-        const poster = (m.backup_images && Object.values(m.backup_images)[0]) || m.poster || undefined;
-        modules.push({
-          type:'video', id, order:i, url: src, posterUrl: poster,
-          embed: m.embed || undefined, width: m.width || 1280, height: m.height || 720,
-          caption: m.caption || undefined, fullBleed: !!m.full_bleed
-        });
-      } else if (t === 'text' && (m.text || m.html)) {
-        modules.push({ type:'text', id, order:i, text: m.text || m.html, alignment: m.alignment });
-      } else if (t === 'embed') {
-        modules.push({ type:'embed', id, order:i, embed: m.embed || m.html || '', width: m.width || 1280, height: m.height || 720 });
-      }
-    });
-  } else {
-    const modEls = [...document.querySelectorAll('[class*="Project-projectModule"], [class*="project-module"], .project-module')];
-    const sourceEls = modEls.length ? modEls : [canvasEl || document.body];
-    sourceEls.forEach((el, i) => {
-      const id = 'dom-' + (i + 1);
-      const vid = el.querySelector('video');
-      if (vid) {
-        const src = vid.currentSrc || vid.src || (vid.querySelector('source') && vid.querySelector('source').src) || '';
-        const r = vid.getBoundingClientRect();
-        if (src) modules.push({ type:'video', id, order:modules.length, url:src, posterUrl: vid.poster || undefined, width: Math.round(vid.videoWidth || r.width || 1280), height: Math.round(vid.videoHeight || r.height || 720) });
-        return;
-      }
-      const iframe = el.querySelector('iframe');
-      if (iframe && iframe.src && !/recaptcha|googletagmanager/i.test(iframe.src)) {
-        const r = iframe.getBoundingClientRect();
-        modules.push({ type:'embed', id, order:modules.length, embedUrl:iframe.src, provider:'Embed', width: Math.round(r.width || 1280), height: Math.round(r.height || 720) });
-        return;
-      }
-      const imgs = [...el.querySelectorAll('img')].filter(img => {
-        const r = img.getBoundingClientRect();
-        const u = img.currentSrc || img.src || '';
-        return u && r.width > 120 && r.height > 60 && !/avatar|icon|logo/i.test(u);
-      });
-      if (imgs.length > 1) {
-        const sorted = imgs.map(img => ({ img, r: img.getBoundingClientRect() })).sort((a,b) => Math.abs(a.r.top - b.r.top) > 12 ? a.r.top - b.r.top : a.r.left - b.r.left);
-        const rows = [];
-        sorted.forEach(entry => {
-          const last = rows[rows.length - 1];
-          if (!last || Math.abs(last._top - entry.r.top) > 16) rows.push({ _top: entry.r.top, items: [entry] });
-          else last.items.push(entry);
-        });
-        modules.push({
-          type:'grid', id, order:modules.length, gutter: 10,
-          rows: rows.map(row => ({
-            items: row.items.map((e, j) => {
-              const u = e.img.currentSrc || e.img.src;
-              return { type: /\\.gif(\\?|#|$)/i.test(u) ? 'gif' : 'image', id: id + '-' + j, order:j, url:u, width: Math.round(e.img.naturalWidth || e.r.width || 800), height: Math.round(e.img.naturalHeight || e.r.height || 600) };
-            })
-          }))
-        });
-      } else if (imgs.length === 1) {
-        const img = imgs[0]; const r = img.getBoundingClientRect(); const u = img.currentSrc || img.src;
-        modules.push({ type: /\\.gif(\\?|#|$)/i.test(u) ? 'gif' : 'image', id, order:modules.length, url:u, width: Math.round(img.naturalWidth || r.width || 1400), height: Math.round(img.naturalHeight || r.height || 900), alt: img.alt || undefined });
-      } else {
-        const txt = (el.innerText || '').trim();
-        if (txt.length > 2) modules.push({ type:'text', id, order:modules.length, text: el.innerHTML });
-      }
-    });
-  }
+  const seen = new Set();
+  const addUrl = (u) => { if (!u || seen.has(u)) return false; seen.add(u); return true; };
 
-  const idMatch = location.pathname.match(/\\/gallery\\/(\\d+)/);
-  const title = (stateProject && stateProject.name) || document.title.replace(/\\s+on\\s+Behance\\s*$/i, '').trim() || 'Behance Case Study';
-  const author = (stateProject && ((stateProject.owner && (stateProject.owner.display_name || stateProject.owner.username)) || (stateProject.owners && stateProject.owners[0] && stateProject.owners[0].display_name))) || 'Behance Creator';
+  const extractImg = (img) => {
+    const cands = [];
+    const pic = img.closest('picture');
+    if (pic) pic.querySelectorAll('source[srcset]').forEach(s => parseSrcset(s.getAttribute('srcset')).forEach(c => cands.push(c)));
+    parseSrcset(img.getAttribute('srcset')).forEach(c => cands.push(c));
+    ['data-src','data-original','data-lazy-src'].forEach(a => { const v = normUrl(img.getAttribute(a)); if (v) cands.push({url:v, score:1500}); });
+    const cs = normUrl(img.currentSrc); if (cs) cands.push({url:cs, score:1200});
+    const sr = normUrl(img.getAttribute('src')); if (sr) cands.push({url:sr, score:1100});
+    const filtered = cands.filter(c => !isNoiseUrl(c.url)).sort((a,b) => (isGif(b.url)?1:0)-(isGif(a.url)?1:0) || b.score-a.score);
+    if (!filtered.length) return null;
+    const url = filtered[0].url;
+    const r = img.getBoundingClientRect();
+    if (!isModImg(url) && (Math.max(img.naturalWidth||0, r.width||0) < 180 || Math.max(img.naturalHeight||0, r.height||0) < 80)) return null;
+    return { type: isGif(url) ? 'gif' : 'image', url, width: Math.max(1, Math.round(img.naturalWidth || r.width || 1400)), height: Math.max(1, Math.round(img.naturalHeight || r.height || 900)), alt: img.alt || undefined };
+  };
+
+  [...root.querySelectorAll('video, iframe, img')].filter(el => !isNoiseEl(el)).forEach((el, i) => {
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'video') {
+      const src = normUrl(el.currentSrc || el.getAttribute('src') || (el.querySelector('source') && el.querySelector('source').getAttribute('src')));
+      const poster = normUrl(el.getAttribute('poster'));
+      const r = el.getBoundingClientRect();
+      if ((src && addUrl(src)) || (!src && poster && addUrl(poster))) {
+        modules.push({ type:'video', id:'bm-v-'+(i+1), order:modules.length, url:src||undefined, posterUrl:poster||undefined, width:Math.round(el.videoWidth||r.width||1280), height:Math.round(el.videoHeight||r.height||720), provider:'Behance' });
+      }
+    } else if (tag === 'iframe') {
+      const src = normUrl(el.getAttribute('src'));
+      if (src && !/recaptcha|googletagmanager|doubleclick/i.test(src) && addUrl(src)) {
+        const r = el.getBoundingClientRect();
+        modules.push({ type:'embed', id:'bm-e-'+(i+1), order:modules.length, embedUrl:src, provider:/vimeo/i.test(src)?'Vimeo':/youtu/i.test(src)?'YouTube':'Embed', width:Math.round(r.width||1280), height:Math.round(r.height||720) });
+      }
+    } else {
+      const info = extractImg(el);
+      if (info && addUrl(info.url)) modules.push({ ...info, id:'bm-i-'+(i+1), order:modules.length });
+    }
+  });
+
+  const title = document.title.replace(/\\s+(?:on\\s+Behance|\\|\\s*Behance)\\s*$/i, '').trim() || 'Behance Case Study';
   const payload = {
     version: 'behance-to-figma-v1',
-    id: (stateProject && String(stateProject.id)) || (idMatch && idMatch[1]) || 'captured',
+    id: (idMatch && idMatch[1]) || 'captured',
     url: location.href,
-    title, author,
-    canvas: {
-      backgroundColor,
-      maxWidth: 1400,
-      moduleSpacing: (stateProject && stateProject.styles && stateProject.styles.spacing && stateProject.styles.spacing.modules && Math.max(stateProject.styles.spacing.modules.top || 0, stateProject.styles.spacing.modules.bottom || 0)) || 0
-    },
+    title,
+    author: 'Behance Creator',
+    canvas: { backgroundColor: toHex(getComputedStyle(root).backgroundColor) || toHex(getComputedStyle(document.body).backgroundColor) || '#FFFFFF', maxWidth: 1400, moduleSpacing: 0 },
     modules,
     capturedAt: new Date().toISOString()
   };
+  if (!modules.length) { showToast('No media found \u2014 scroll down on the Behance page and retry.', false); return; }
   const json = JSON.stringify(payload);
-  let pushed = false;
-  let syncCode = '';
+  let pushed = false, syncCode = '';
   try {
     const res = await fetch(PROXY + '/api/capture', { method:'POST', headers:{'Content-Type':'application/json'}, body: json });
-    if (res.ok) {
-      const data = await res.json();
-      pushed = true;
-      syncCode = (data && (data.formattedCode || data.code)) || '';
-    }
+    if (res.ok) { const d = await res.json(); pushed = true; syncCode = (d && (d.formattedCode || d.code)) || ''; }
   } catch (_) {}
-  let copied = false;
-  try {
-    await navigator.clipboard.writeText(syncCode || json);
-    copied = true;
-  } catch (_) {
-    try { prompt(syncCode ? 'Your Figma Sync Code:' : 'Copy this capture JSON:', syncCode || json); copied = true; } catch (__) {}
-  }
-  if (pushed && syncCode) showToast('Sync Code: ' + syncCode + (copied ? ' (copied!)' : '') + ' \u2014 paste in Figma plugin!', true);
-  else if (pushed) showToast('Sent "' + title + '" (' + modules.length + ' modules) to CaseStudy Importer!', true);
-  else if (copied) showToast('Copied "' + title + '" (' + modules.length + ' modules). Paste in Figma plugin!', true);
-  else showToast('Captured ' + modules.length + ' modules, but clipboard/relay failed.', false);
-})();`}function Ae(e="https://casestudy-importer-behance.muddassir123015.workers.dev"){let t=de(e).replace(/\n+/g," ").replace(/\s{2,}/g," ").trim();return`javascript:${encodeURIComponent(t)}`}var R="https://casestudy-importer-behance.muddassir123015.workers.dev";var Pe="/privacy";function _e(e){if(!e||typeof e!="string")return null;let t=e.replace(/[^a-zA-Z0-9]/g,"").toUpperCase();return/^[A-Z0-9]{6}$/.test(t)?t:null}function b(e){return typeof e=="object"&&e!==null&&!Array.isArray(e)}function d(e){return typeof e=="string"&&e.trim().length>0?e.trim():void 0}function w(e){if(typeof e=="number"&&Number.isFinite(e))return e;if(typeof e=="string"){let t=Number(e.trim());if(Number.isFinite(t))return t}}function E(e){if(!e)return;let t=H(e.trim());if(t){if(t.startsWith("//"))return`https:${t}`;if(/^https?:\/\//i.test(t))return t}}function H(e){return e.replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&nbsp;/gi," ").replace(/&#x([0-9a-f]+);/gi,(t,n)=>{let r=Number.parseInt(n,16);return Number.isFinite(r)?String.fromCodePoint(r):""}).replace(/&#(\d+);/g,(t,n)=>{let r=Number.parseInt(n,10);return Number.isFinite(r)?String.fromCodePoint(r):""})}function ue(e){return H(e.replace(/<[^>]+>/g," ")).replace(/[ \t]+\n/g,`
+  try { await navigator.clipboard.writeText(syncCode || json); } catch (_) { try { prompt(syncCode ? 'Your Figma Sync Code:' : 'Copy capture JSON:', syncCode || json); } catch (__) {} }
+  showToast(pushed && syncCode ? 'Sync Code: ' + syncCode + ' (' + modules.length + ' modules, copied!)' : 'Copied ' + modules.length + ' modules \u2014 paste in Figma plugin!', true);
+})();`}function Pe(e="https://casestudy-importer-behance.muddassir123015.workers.dev"){let t=he(e).replace(/\n+/g," ").replace(/\s{2,}/g," ").trim();return`javascript:${encodeURIComponent(t)}`}var ce="https://casestudy-importer-behance.muddassir123015.workers.dev";var $e="/privacy";function ge(e){if(!e||typeof e!="string")return null;let t=e.replace(/[^a-zA-Z0-9]/g,"").toUpperCase();return/^[A-Z0-9]{6}$/.test(t)?t:null}function g(e){return typeof e=="object"&&e!==null&&!Array.isArray(e)}function d(e){return typeof e=="string"&&e.trim().length>0?e.trim():void 0}function x(e){if(typeof e=="number"&&Number.isFinite(e))return e;if(typeof e=="string"){let t=Number(e.trim());if(Number.isFinite(t))return t}}function T(e){if(!e)return;let t=Y(e.trim());if(t){if(t.startsWith("//"))return`https:${t}`;if(/^https?:\/\//i.test(t))return t}}function Y(e){return e.replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&nbsp;/gi," ").replace(/&#x([0-9a-f]+);/gi,(t,n)=>{let r=Number.parseInt(n,16);return Number.isFinite(r)?String.fromCodePoint(r):""}).replace(/&#(\d+);/g,(t,n)=>{let r=Number.parseInt(n,10);return Number.isFinite(r)?String.fromCodePoint(r):""})}function ye(e){return Y(e.replace(/<[^>]+>/g," ")).replace(/[ \t]+\n/g,`
 `).replace(/\n[ \t]+/g,`
-`).replace(/[ \t]{2,}/g," ").trim()}function T(e,t="#FFFFFF"){if(typeof e!="string")return t;let n=e.trim();if(/^#[0-9a-fA-F]{6}$/.test(n))return n.toUpperCase();if(/^#[0-9a-fA-F]{3}$/.test(n)){let i=n[1],o=n[2],a=n[3];return`#${i}${i}${o}${o}${a}${a}`.toUpperCase()}let r=n.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);if(r){let i=o=>Math.max(0,Math.min(255,Number(o))).toString(16).padStart(2,"0");return`#${i(r[1])}${i(r[2])}${i(r[3])}`.toUpperCase()}return t}function G(e){if(!e||typeof e!="string")return null;let t=e.trim(),n;try{n=new URL(/^https?:\/\//i.test(t)?t:`https://${t}`)}catch{return null}let r=n.hostname.toLowerCase();if(r!=="behance.net"&&r!=="www.behance.net"&&!r.endsWith(".behance.net"))return null;let i=n.pathname.match(/^\/gallery\/(\d+)(?:\/([^/?#]+))?/i);if(i){let a=i[1],c=i[2]??"";return{projectId:a,slug:c,normalizedUrl:c?`https://www.behance.net/gallery/${a}/${c}`:`https://www.behance.net/gallery/${a}`}}let o=n.pathname.match(/^\/embed\/project\/(\d+)/i);if(o){let a=o[1];return{projectId:a,slug:"",normalizedUrl:`https://www.behance.net/gallery/${a}`}}return null}function re(e){return/\.gif(?:[?#]|$)/i.test(e)}function nt(e){return/\.(?:mp4|webm|mov|m4v)(?:[?#]|$)/i.test(e)}function N(e){let t=new Set,n=[];for(let r of e){let i=E(r);i&&!t.has(i)&&(t.add(i),n.push(i))}return n}function ie(e,t){if(t)return"full";let n=d(e)?.toLowerCase();return n==="left"||n==="center"||n==="right"||n==="full"?n:"center"}function rt(e,t){let n=d(e.mime_type)??d(e.mimeType)??"";if(/image\/gif/i.test(n)||e.is_gif===!0||e.isGif===!0||d(e.type)?.toLowerCase()==="gif")return!0;let i=E(d(e.src)??(b(e.sizes)?d(e.sizes.original):void 0));return!!(i&&re(i)||t.some(o=>re(o)))}function me(e){let t=b(e.sizes)?e.sizes:b(e.image)&&b(e.image.sizes)?e.image.sizes:void 0,n=[];if(t)for(let[m,p]of Object.entries(t)){let f=E(d(p));f&&n.push({key:m.toLowerCase(),url:f})}let r=[d(e.src),d(e.original),d(e.url),d(e.source),b(e.image)?d(e.image.src):void 0,b(e.image)?d(e.image.url):void 0],i=d(e.srcset);if(i){let m=i.split(",").map(p=>p.trim().split(/\s+/)).map(([p,f])=>({url:E(p),score:f?.endsWith("w")?Number.parseInt(f,10):f?.endsWith("x")?Number.parseFloat(f)*1e3:0})).filter(p=>!!p.url).sort((p,f)=>f.score-p.score);for(let p of m)r.push(p.url)}let o=N([...n.map(m=>m.url),...r]);if(o.length===0)return null;let a=rt(e,o),c=["original","max_3840","fs","max_2800","max_1920","hd","max_1400","1400","max_1200","1200","disp","max_800","804","all_encompassing"],s=[];if(a)for(let m of o)re(m)&&s.push(m);for(let m of c){let p=n.find(f=>f.key===m);p&&s.push(p.url)}for(let m of n)s.push(m.url);let l=N([...s,...r]);if(l.length===0)return null;let u=b(e.dimensions)?e.dimensions:b(e.original_dimensions)?e.original_dimensions:void 0,g=w(u?.original&&b(u.original)?u.original.width:void 0)??w(u?.width)??w(e.original_width)??w(e.width)??w(e.flex_width)??1400,h=w(u?.original&&b(u.original)?u.original.height:void 0)??w(u?.height)??w(e.original_height)??w(e.height)??w(e.flex_height)??Math.round(g*.65);return{url:l[0],fallbackUrls:l.slice(1),isGif:a,width:Math.max(1,Math.round(g)),height:Math.max(1,Math.round(h))}}function ge(e){let t=e.toLowerCase();return t.includes("youtube.com")||t.includes("youtu.be")?"YouTube":t.includes("vimeo.com")?"Vimeo":t.includes("figma.com")?"Figma":t.includes("adobe.com")||t.includes("behance.net")?"Behance":t.includes("spotify.com")?"Spotify":t.includes("soundcloud.com")?"SoundCloud":t.includes("codepen.io")?"CodePen":t.includes("sketchfab.com")?"Sketchfab":"Embed"}function Re(e){let t=e.match(/<iframe[^>]*\bsrc=["']([^"']+)["']/i),n=e.match(/<iframe[^>]*\bwidth=["']?(\d+)/i),r=e.match(/<iframe[^>]*\bheight=["']?(\d+)/i);return{src:E(t?.[1]),width:n?Number(n[1]):void 0,height:r?Number(r[1]):void 0}}function He(e){let t=[d(e.poster),d(e.posterUrl),d(e.poster_url),d(e.thumbnail),d(e.thumbnail_url)];for(let n of["backup_images","covers","images"]){let r=e[n];if(b(r)){let i=Object.entries(r).filter(([,o])=>typeof o=="string").sort(([o],[a])=>{let c=Number.parseInt(o.replace(/\D+/g,""),10)||0;return(Number.parseInt(a.replace(/\D+/g,""),10)||0)-c});for(let[,o]of i)t.push(d(o))}}return N(t)[0]}function pe(e){let t=[],n=[d(e.embedUrl),d(e.embed_url),d(e.player_url)],r=d(e.src)??d(e.video_url)??d(e.url);if(r&&(nt(r)||r.includes("/vbe/")||r.includes("video")?t.push(r):/youtube|vimeo|player/i.test(r)?n.push(r):t.push(r)),Array.isArray(e.sources)){let m=e.sources.filter(b).map(p=>({url:d(p.src)??d(p.url),type:d(p.type)??"",width:w(p.width)??0})).sort((p,f)=>{let x=p.type.includes("mp4")||p.url&&/\.mp4/i.test(p.url)?1:0,v=f.type.includes("mp4")||f.url&&/\.mp4/i.test(f.url)?1:0;return x!==v?v-x:f.width-p.width});for(let p of m)p.url&&t.push(p.url)}let i=d(e.embed)??d(e.html)??d(e.original_embed),o,a;if(i){let m=i.match(/<source[^>]*\bsrc=["']([^"']+)["']/gi);if(m)for(let f of m){let x=f.match(/\bsrc=["']([^"']+)["']/i);x?.[1]&&t.push(x[1])}let p=Re(i);p.src&&n.push(p.src),o=p.width,a=p.height}let c=N(t),s=N(n)[0],l=He(e),u=Math.max(1,Math.round(w(e.width)??w(e.flex_width)??o??1280)),g=Math.max(1,Math.round(w(e.height)??w(e.flex_height)??a??720)),h=d(e.provider)??(s?ge(s):c.length>0?"Behance":void 0);return{url:c[0],fallbackUrls:c.slice(1),posterUrl:l,embedUrl:s,width:u,height:g,provider:h,loop:!!e.loop,autoplay:!!e.autoplay}}function Fe(e){if(!e)return;let t=e.match(/text-align\s*:\s*(left|center|right)/i);if(!t)return;let n=t[1].toUpperCase();if(n==="LEFT"||n==="CENTER"||n==="RIGHT")return n}function it(e){if(!e)return;let t=e.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i);if(t)return T(t[1],"")}function ot(e){if(!e)return;let t=e.match(/font-size\s*:\s*(\d+(?:\.\d+)?)\s*px/i);if(!t)return;let n=Number(t[1]);return Number.isFinite(n)&&n>=8&&n<=160?Math.round(n):void 0}function st(e){let t=d(e.text)??d(e.html)??d(e.text_plain)??"";if(!t)return[];let n=Fe(d(e.alignment))??(d(e.alignment)?.toUpperCase()==="CENTER"?"CENTER":d(e.alignment)?.toUpperCase()==="RIGHT"?"RIGHT":"LEFT"),r=/<(h[1-6]|p|div|li|blockquote)\b([^>]*)>([\s\S]*?)<\/\1>/gi,i=[],o;for(;(o=r.exec(t))!==null;){let a=o[1].toLowerCase(),c=o[2]??"",s=o[3]??"",l=ue(s.replace(/<br\s*\/?>/gi,`
-`));if(!l)continue;let g=c.match(/\bstyle=["']([^"']+)["']/i)?.[1],h=c.match(/\bclass=["'][^"']*(left|center|right)[^"']*["']/i)?.[1]?.toUpperCase(),m="body";a==="h1"||a==="h2"?m="heading":a==="h3"||a==="h4"?m="subheading":(a==="h5"||a==="h6")&&(m="caption");let p=Fe(g)??(h==="CENTER"||h==="RIGHT"||h==="LEFT"?h:n),f=it(g)||void 0,x=ot(g),v=m==="heading"||m==="subheading"||/<(?:strong|b)\b/i.test(s)||/font-weight\s*:\s*(?:bold|[6-9]00)/i.test(g??"");i.push({text:l,role:m,align:p,...f?{color:f}:{},...x?{fontSize:x}:{},...v?{bold:v}:{}})}if(i.length===0){let a=ue(t.replace(/<br\s*\/?>/gi,`
-`));a&&i.push({text:a,role:"body",align:n})}return i}function Ne(e,t,n){if((d(e.type)?.toLowerCase()??"image")==="video"){let o=pe(e);return!o.url&&!o.posterUrl&&!o.embedUrl?null:{type:"video",id:t,order:n,url:o.url,fallbackUrls:o.fallbackUrls,posterUrl:o.posterUrl,embedUrl:o.embedUrl,width:o.width,height:o.height,provider:o.provider,caption:d(e.caption)}}let i=me(e);return i?i.isGif?{type:"gif",id:t,order:n,url:i.url,fallbackUrls:i.fallbackUrls,width:i.width,height:i.height,alt:d(e.alt)??d(e.caption),caption:d(e.caption)}:{type:"image",id:t,order:n,url:i.url,fallbackUrls:i.fallbackUrls,width:i.width,height:i.height,alt:d(e.alt)??d(e.caption),caption:d(e.caption)}:null}function at(e,t,n,r=1400){let i=Array.isArray(e.components)?e.components:Array.isArray(e.images)?e.images:[];if(i.length===0)return null;let o=w(e.gutter)??(b(e.styles)&&b(e.styles.spacing)?w(e.styles.spacing.gutter):void 0)??10,a=[];for(let s=0;s<i.length;s++){let l=i[s];if(!b(l))continue;let u=Ne(l,`${t}-c${s+1}`,s);if(!u)continue;let g=w(l.row)??w(l.row_index)??w(l.rowIndex),h=w(l.flex_width)??w(l.flexWidth);a.push({item:u,rowIndex:g,flexWidth:h})}if(a.length===0)return null;let c=[];if(a.every(s=>s.rowIndex!==void 0)){let s=new Map;for(let u of a){let g=u.rowIndex,h=s.get(g)??[];h.push(u.item),s.set(g,h)}let l=[...s.keys()].sort((u,g)=>u-g);for(let u of l)c.push({items:s.get(u)??[]})}else if(a.some(s=>s.flexWidth!==void 0&&s.flexWidth>0)){let s=[],l=0,u=r*1.05;for(let g of a){let h=g.flexWidth??g.item.width;s.length>0&&l+h>u&&(c.push({items:s}),s=[],l=0),s.push(g.item),l+=h+o}s.length>0&&c.push({items:s})}else if(a.length<=3)c.push({items:a.map(s=>s.item)});else{let s=0;for(;s<a.length;){let l=a.length-s,u=l===3?3:Math.min(2,l);c.push({items:a.slice(s,s+u).map(g=>g.item)}),s+=u}}return{type:"grid",id:t,order:n,gutter:Math.max(0,Math.round(o)),rows:c,caption:d(e.caption),fullBleed:!!(e.full_bleed??e.fullBleed),alignment:ie(e.alignment,!!(e.full_bleed??e.fullBleed))}}function Ge(e,t,n){let r=d(e.id!==void 0?String(e.id):void 0)??`mod-${t+1}`,i=d(e.type)?.toLowerCase()??"",o=!!(e.full_bleed??e.fullBleed),a=ie(e.alignment,o),c=d(e.caption);if(i==="image"||i==="gif"){let l=me(e);return l?l.isGif||i==="gif"?{type:"gif",id:r,order:t,url:l.url,fallbackUrls:l.fallbackUrls,width:l.width,height:l.height,alt:d(e.alt)??c,caption:c,fullBleed:o,alignment:a}:{type:"image",id:r,order:t,url:l.url,fallbackUrls:l.fallbackUrls,width:l.width,height:l.height,alt:d(e.alt)??c,caption:c,fullBleed:o,alignment:a}:null}if(i==="media_collection"||i==="grid"||i==="photo_grid")return at(e,r,t,n);if(i==="video"){let l=pe(e);return!l.url&&!l.posterUrl&&!l.embedUrl?null:{type:"video",id:r,order:t,url:l.url,fallbackUrls:l.fallbackUrls,posterUrl:l.posterUrl,embedUrl:l.embedUrl,width:l.width,height:l.height,loop:l.loop,autoplay:l.autoplay,provider:l.provider,caption:c,fullBleed:o,alignment:a}}if(i==="text"){let l=st(e);return l.length===0?null:{type:"text",id:r,order:t,blocks:l,caption:c,fullBleed:o,alignment:a}}if(i==="embed"){let l=d(e.embed)??d(e.html)??d(e.original_embed),u=l?Re(l):{},g=E(d(e.embedUrl)??d(e.embed_url)??d(e.url))??u.src;if(!g)return null;if(l&&/<video\b/i.test(l)){let m=pe(e);if(m.url)return{type:"video",id:r,order:t,url:m.url,fallbackUrls:m.fallbackUrls,posterUrl:m.posterUrl,embedUrl:g,width:m.width,height:m.height,provider:m.provider,caption:c,fullBleed:o,alignment:a}}return{type:"embed",id:r,order:t,embedUrl:g,provider:d(e.provider)??ge(g),posterUrl:He(e),width:Math.max(1,Math.round(w(e.width)??u.width??1280)),height:Math.max(1,Math.round(w(e.height)??u.height??720)),html:l,caption:c,fullBleed:o,alignment:a}}if(i==="spacer"||i==="divider")return{type:"spacer",id:r,order:t,height:Math.max(1,Math.round(w(e.height)??(i==="divider"?1:40))),showDivider:i==="divider"||!!(e.showDivider??e.show_divider),dividerColor:d(e.dividerColor??e.divider_color)};let s=me(e);return s?s.isGif?{type:"gif",id:r,order:t,url:s.url,fallbackUrls:s.fallbackUrls,width:s.width,height:s.height,caption:c,fullBleed:o,alignment:a}:{type:"image",id:r,order:t,url:s.url,fallbackUrls:s.fallbackUrls,width:s.width,height:s.height,caption:c,fullBleed:o,alignment:a}:null}function lt(e){return b(e)?b(e.project)&&b(e.project.project)&&Array.isArray(e.project.project.modules)?e.project.project:b(e.project)&&Array.isArray(e.project.modules)?e.project:b(e.props)&&b(e.props.pageProps)&&b(e.props.pageProps.project)&&Array.isArray(e.props.pageProps.project.modules)?e.props.pageProps.project:b(e.data)&&b(e.data.project)&&Array.isArray(e.data.project.modules)?e.data.project:Array.isArray(e.modules)?e:null:null}function ct(e){if(b(e.owner)){let t=d(e.owner.display_name)??d(e.owner.username)??d(e.owner.first_name);if(t)return t}if(Array.isArray(e.owners)&&e.owners.length>0&&b(e.owners[0])){let t=e.owners[0],n=d(t.display_name)??d(t.username);if(n)return n}return d(e.author)??"Behance Creator"}function dt(e){let t=b(e.styles)?e.styles:{},n=b(t.background)?t.background:{},r=T(n.color??t.backgroundColor??t.background_color,"#FFFFFF"),i=b(t.spacing)?t.spacing:{},o=b(i.modules)?i.modules:{},a=w(o.top)??w(i.top)??0,c=w(o.bottom)??w(i.bottom)??0,s=Math.max(0,Math.round(a+c>0?Math.max(a,c):w(t.moduleSpacing)??0)),l=b(t.dividers)?t.dividers:{},u=d(l.color),g=u?T(u,""):void 0;return{backgroundColor:r,maxWidth:Math.max(320,Math.round(w(t.maxWidth)??w(e.maxWidth)??1400)),moduleSpacing:s,...g?{dividerColor:g}:{}}}function ut(e,t){let n=b(e.canvas)?e.canvas:{},r={backgroundColor:T(n.backgroundColor,"#FFFFFF"),maxWidth:Math.max(320,Math.round(w(n.maxWidth)??1400)),moduleSpacing:Math.max(0,Math.round(w(n.moduleSpacing)??0)),...d(n.dividerColor)?{dividerColor:T(n.dividerColor,"#E5E5E5")}:{}},i=Array.isArray(e.modules)?e.modules:[],o=[];for(let a=0;a<i.length;a++){let c=i[a];if(!b(c))continue;if(c.type==="grid"&&Array.isArray(c.rows)){let l=[];for(let u of c.rows){if(!b(u)||!Array.isArray(u.items))continue;let g=[];for(let h=0;h<u.items.length;h++){let m=u.items[h];if(!b(m))continue;let p=Ne(m,d(m.id)??`grid-${a}-${h}`,h);p&&g.push(p)}g.length>0&&l.push({items:g})}l.length>0&&o.push({type:"grid",id:d(c.id)??`mod-${a+1}`,order:a,gutter:Math.max(0,Math.round(w(c.gutter)??10)),rows:l,caption:d(c.caption),fullBleed:!!c.fullBleed,alignment:ie(c.alignment,!!c.fullBleed)});continue}if(c.type==="text"&&Array.isArray(c.blocks)){let l=c.blocks.filter(b).map(u=>{let g=d(u.align)?.toUpperCase(),h=g==="CENTER"||g==="RIGHT"?g:"LEFT",m=d(u.role),p=m==="heading"||m==="subheading"||m==="caption"?m:"body";return{text:d(u.text)??"",role:p,align:h,...d(u.color)?{color:T(u.color,"#111111")}:{},...w(u.fontSize)?{fontSize:Math.round(w(u.fontSize))}:{},...typeof u.bold=="boolean"?{bold:u.bold}:{}}}).filter(u=>u.text.length>0);l.length>0&&o.push({type:"text",id:d(c.id)??`mod-${a+1}`,order:a,blocks:l,caption:d(c.caption),fullBleed:!!c.fullBleed,alignment:ie(c.alignment,!!c.fullBleed)});continue}let s=Ge(c,a,r.maxWidth);s&&o.push(s)}return{version:"behance-to-figma-v1",id:d(e.id)??G(d(e.url)??t??"")?.projectId??"unknown",url:d(e.url)??t??"",title:d(e.title)??"Behance Case Study",author:d(e.author)??"Behance Creator",canvas:r,modules:o.map((a,c)=>({...a,order:c})),...d(e.capturedAt)?{capturedAt:d(e.capturedAt)}:{}}}function $e(e,t){if(b(e)&&e.version==="behance-to-figma-v1")return ut(e,t);let n=lt(e);if(!n)return null;let r=dt(n),i=Array.isArray(n.modules)?n.modules:[],o=[];for(let s=0;s<i.length;s++){let l=i[s];if(!b(l))continue;let u=Ge(l,s,r.maxWidth);u&&o.push(u)}let a=d(n.url)??t??"";return{version:"behance-to-figma-v1",id:d(n.id!==void 0?String(n.id):void 0)??G(a)?.projectId??"unknown",url:a,title:d(n.name)??d(n.title)??"Behance Case Study",author:ct(n),canvas:r,modules:o.map((s,l)=>({...s,order:l}))}}function mt(e,t){let n=e.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i)??e.match(/<title[^>]*>([^<]+)<\/title>/i),r=n?H(n[1]).replace(/\s+on\s+Behance\s*$/i,"").trim():"Behance Case Study",i=e.match(/background-color\s*:\s*(#[0-9a-fA-F]{3,6}|rgb\([^)]+\))/i),o=i?T(i[1],"#FFFFFF"):"#FFFFFF",a=[],c=new Set,s=0,l=/<video\b([^>]*)>([\s\S]*?)<\/video>|<iframe\b([^>]*)>|<img\b([^>]*)>|<(h[1-3]|p)\b[^>]*class=["'][^"']*(?:Project-text|main-text|caption)[^"']*["'][^>]*>([\s\S]*?)<\/\5>/gi,u;for(;(u=l.exec(e))!==null;){if(u[1]!==void 0||u[2]!==void 0){let h=u[1]??"",m=u[2]??"",p=h.match(/\bsrc=["']([^"']+)["']/i)?.[1],f=m.match(/<source[^>]*\bsrc=["']([^"']+)["']/i)?.[1],x=h.match(/\bposter=["']([^"']+)["']/i)?.[1],v=E(p??f);v&&!c.has(v)&&(c.add(v),a.push({type:"video",id:`html-vid-${s+1}`,order:s++,url:v,posterUrl:E(x),width:Number(h.match(/\bwidth=["']?(\d+)/i)?.[1]??1280),height:Number(h.match(/\bheight=["']?(\d+)/i)?.[1]??720),provider:"Behance"}));continue}if(u[3]!==void 0){let h=u[3],m=E(h.match(/\bsrc=["']([^"']+)["']/i)?.[1]);m&&!c.has(m)&&!/recaptcha|googletagmanager|doubleclick/i.test(m)&&(c.add(m),a.push({type:"embed",id:`html-emb-${s+1}`,order:s++,embedUrl:m,provider:ge(m),width:Number(h.match(/\bwidth=["']?(\d+)/i)?.[1]??1280),height:Number(h.match(/\bheight=["']?(\d+)/i)?.[1]??720)}));continue}if(u[4]!==void 0){let h=u[4],m=E(h.match(/\bdata-src=["']([^"']+)["']/i)?.[1]??h.match(/\bsrc=["']([^"']+)["']/i)?.[1]);if(!m||c.has(m)||/avatar|icon|logo|badge|blank\.gif|1x1/i.test(m)||!/behance\.net|adobe\.com|mir-s3-cdn/i.test(m)&&!/\.(?:png|jpe?g|gif|webp)(?:[?#]|$)/i.test(m))continue;c.add(m);let p=Number(h.match(/\bwidth=["']?(\d+)/i)?.[1]??1400),f=Number(h.match(/\bheight=["']?(\d+)/i)?.[1]??900),x=h.match(/\balt=["']([^"']*)["']/i)?.[1];re(m)?a.push({type:"gif",id:`html-gif-${s+1}`,order:s++,url:m,width:Math.max(1,p),height:Math.max(1,f),alt:x?H(x):void 0}):a.push({type:"image",id:`html-img-${s+1}`,order:s++,url:m,width:Math.max(1,p),height:Math.max(1,f),alt:x?H(x):void 0});continue}if(u[5]&&u[6]){let h=ue(u[6]);if(h){let m=u[5].toLowerCase();a.push({type:"text",id:`html-txt-${s+1}`,order:s++,blocks:[{text:h,role:m==="h1"||m==="h2"?"heading":m==="h3"?"subheading":"body",align:"LEFT"}]})}}}let g=t?G(t):null;return{version:"behance-to-figma-v1",id:g?.projectId??"unknown",url:g?.normalizedUrl??t??"",title:r,author:"Behance Creator",canvas:{backgroundColor:o,maxWidth:1400,moduleSpacing:0},modules:a}}function ze(e,t){let n=e.trim();if(!n)throw new Error("Input is empty. Paste a Behance JSON capture or page HTML.");if(n.startsWith("{")||n.startsWith("[")){let i;try{i=JSON.parse(n)}catch(a){throw new Error(`Invalid JSON payload: ${a instanceof Error?a.message:String(a)}`)}let o=$e(i,t);if(!o)throw new Error("JSON does not contain a recognizable Behance case study or project modules.");return o}let r=[/<script[^>]*\bid=["']beconfig-store_state["'][^>]*>([\s\S]*?)<\/script>/i,/<script[^>]*\bid=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i];for(let i of r){let o=n.match(i);if(o?.[1])try{let a=JSON.parse(o[1].trim()),c=$e(a,t);if(c&&c.modules.length>0)return c}catch{}}return mt(n,t)}function We(e){let t=0,n=0,r=0,i=0,o=0,a=0,c=0;for(let s of e.modules)if(s.type==="image")t++;else if(s.type==="gif")n++;else if(s.type==="video")r++;else if(s.type==="grid"){i++;for(let l of s.rows)for(let u of l.items)u.type==="image"?t++:u.type==="gif"?n++:u.type==="video"&&r++}else s.type==="text"?o++:s.type==="embed"?a++:s.type==="spacer"&&c++;return{images:t,gifs:n,videos:r,grids:i,text:o,embeds:a,spacers:c,totalAssets:t+n+r+a}}function B(e,t="",n=""){if(e.length>=6){if(e[0]===71&&e[1]===73&&e[2]===70&&e[3]===56)return"gif";if(e[0]===137&&e[1]===80&&e[2]===78&&e[3]===71)return"png";if(e[0]===255&&e[1]===216&&e[2]===255)return"jpeg"}if(e.length>=12){if(e[0]===82&&e[1]===73&&e[2]===70&&e[3]===70&&e[8]===87&&e[9]===69&&e[10]===66&&e[11]===80)return"webp";if(e[4]===102&&e[5]===116&&e[6]===121&&e[7]===112)return"mp4";if(e[0]===26&&e[1]===69&&e[2]===223&&e[3]===163)return"webm"}let r=t.toLowerCase();if(r.includes("image/gif"))return"gif";if(r.includes("image/png"))return"png";if(r.includes("image/jpeg")||r.includes("image/jpg"))return"jpeg";if(r.includes("image/webp"))return"webp";if(r.includes("video/webm"))return"webm";if(r.includes("video/mp4")||r.includes("video/quicktime"))return"mp4";let i=n.toLowerCase();return/\.gif(?:[?#]|$)/.test(i)?"gif":/\.png(?:[?#]|$)/.test(i)?"png":/\.jpe?g(?:[?#]|$)/.test(i)?"jpeg":/\.webp(?:[?#]|$)/.test(i)?"webp":/\.webm(?:[?#]|$)/.test(i)?"webm":/\.(?:mp4|mov|m4v)(?:[?#]|$)/.test(i)?"mp4":"unknown"}function pt(e){if(e.length<10||e[0]!==71||e[1]!==73||e[2]!==70||e[3]!==56)return null;let t=e[6]|e[7]<<8,n=e[8]|e[9]<<8;return t<=0||n<=0?null:{width:t,height:n}}function z(e){return e.trim().replace(/\/+$/,"")}async function A(e,t,n=!0){let r=e.filter(a=>typeof a=="string"&&a.trim().length>0);if(r.length===0)throw new Error("No media URL available.");let i=z(t),o=[];for(let a of r){let c=n?[{target:a,label:"direct"},...i?[{target:`${i}/api/media?url=${encodeURIComponent(a)}`,label:"proxy"}]:[]]:[...i?[{target:`${i}/api/media?url=${encodeURIComponent(a)}`,label:"proxy"}]:[],{target:a,label:"direct"}];for(let s of c)try{let l=await fetch(s.target,{method:"GET"});if(!l.ok){o.push(`${s.label} HTTP ${l.status}`);continue}let u=await l.arrayBuffer();if(u.byteLength===0){o.push(`${s.label} empty body`);continue}return{bytes:new Uint8Array(u),contentType:l.headers.get("content-type")??"",sourceUrl:a}}catch(l){o.push(`${s.label}: ${l instanceof Error?l.message:String(l)}`)}}throw new Error(`Failed to download media (${o.slice(0,3).join("; ")})`)}async function gt(e,t){let n=new Uint8Array(e.byteLength);n.set(e);let r=new Blob([n.buffer],{type:t||"application/octet-stream"});if(typeof createImageBitmap=="function"){let a=await createImageBitmap(r);return{width:a.width,height:a.height,draw:(c,s,l,u,g,h,m,p,f)=>{c.drawImage(a,s,l,u,g,h,m,p,f)},cleanup:()=>a.close()}}let i=URL.createObjectURL(r),o=new Image;return await new Promise((a,c)=>{o.onload=()=>a(),o.onerror=()=>c(new Error("Image decoding failed.")),o.src=i}),{width:o.naturalWidth,height:o.naturalHeight,draw:(a,c,s,l,u,g,h,m,p)=>{a.drawImage(o,c,s,l,u,g,h,m,p)},cleanup:()=>URL.revokeObjectURL(i)}}async function De(e){let n=await(await new Promise((r,i)=>{e.toBlob(o=>{o?r(o):i(new Error("Canvas PNG export failed."))},"image/png")})).arrayBuffer();return new Uint8Array(n)}async function W(e,t,n,r,i,o){if(t==="gif"){let s=pt(e);return{kind:"gif",bytes:e,width:s?.width??Math.max(1,i),height:s?.height??Math.max(1,o),sourceUrl:n}}let a={gif:"image/gif",png:"image/png",jpeg:"image/jpeg",webp:"image/webp",mp4:"video/mp4",webm:"video/webm",unknown:"application/octet-stream"},c;try{c=await gt(e,a[t])}catch{if(t==="png"||t==="jpeg")return{kind:"image",bytes:e,width:Math.max(1,i),height:Math.max(1,o),sourceUrl:n};throw new Error(`Unsupported or unreadable image format: ${t}`)}try{let s=c.width||i,l=c.height||o,u=t!=="png"&&t!=="jpeg",g=s>4096||l>4096;if(!u&&!g)return{kind:"image",bytes:e,width:s,height:l,sourceUrl:n};if(r&&l>4096){let Q=s>4096?4096/s:1,ee=Math.max(1,Math.round(s*Q)),ce=Math.max(1,Math.round(l*Q)),Le=[],te=0;for(;te<ce;){let $=Math.min(4e3,ce-te),Qe=te/Q,et=$/Q,ne=document.createElement("canvas");ne.width=ee,ne.height=$;let Be=ne.getContext("2d");if(!Be)throw new Error("Could not initialize 2D canvas context.");c.draw(Be,0,Qe,s,et,0,0,ee,$);let tt=await De(ne);Le.push({bytes:tt,width:ee,height:$}),te+=$}return{kind:"sliced-image",slices:Le,totalWidth:ee,totalHeight:ce,sourceUrl:n}}let h=Math.min(1,4096/Math.max(s,l)),m=Math.max(1,Math.round(s*h)),p=Math.max(1,Math.round(l*h)),f=document.createElement("canvas");f.width=m,f.height=p;let x=f.getContext("2d");if(!x)throw new Error("Could not initialize 2D canvas context.");return c.draw(x,0,0,s,l,0,0,m,p),{kind:"image",bytes:await De(f),width:m,height:p,sourceUrl:n}}finally{c.cleanup()}}async function ht(e,t){let n=new Uint8Array(e.byteLength);n.set(e);let r=new Blob([n.buffer],{type:t}),i=URL.createObjectURL(r),o=document.createElement("video");o.muted=!0,o.preload="metadata";try{return await new Promise(c=>{let s=setTimeout(()=>c(null),3500);o.onloadedmetadata=()=>{clearTimeout(s),o.videoWidth>0&&o.videoHeight>0?c({width:o.videoWidth,height:o.videoHeight}):c(null)},o.onerror=()=>{clearTimeout(s),c(null)},o.src=i})}finally{o.removeAttribute("src"),o.load(),URL.revokeObjectURL(i)}}async function he(e,t,n,r,i,o,a){let c=Math.max(1,r),s=Math.max(1,i),l,u,g;if(e.length>0)try{let f=await A(e,n,!1);if(f.bytes.byteLength>104857600)g="Video exceeds Figma 100 MB limit; placed poster fallback.";else{let x=B(f.bytes,f.contentType,f.sourceUrl);if(x==="mp4"||x==="webm"||f.contentType.startsWith("video/")){l=f.bytes,u=f.sourceUrl;let v=await ht(f.bytes,x==="webm"?"video/webm":"video/mp4");v&&(c=v.width,s=v.height)}else g=`Video URL returned unsupported format (${x}); placed poster fallback.`}}catch(f){g=f instanceof Error?f.message:String(f)}else g="No direct video stream found; placed poster placeholder.";let h,m,p;if(t)try{let f=await A([t],n,!0),x=B(f.bytes,f.contentType,f.sourceUrl),v=await W(f.bytes,x,f.sourceUrl,!1,c,s);(v.kind==="image"||v.kind==="gif")&&(h=v.bytes,m=v.width,p=v.height)}catch{}return{kind:"video",videoBytes:l,posterBytes:h,posterWidth:m,posterHeight:p,width:c,height:s,sourceUrl:u??e[0],embedUrl:o,provider:a,errorNote:g}}function y(e){let t=document.getElementById(e);if(!t)throw new Error(`Missing DOM element: #${e}`);return t}var Je=y("serverStatusBtn"),ft=y("serverStatusText"),fe=y("tabLink"),ye=y("tabCapture"),yt=y("panelLink"),bt=y("panelCapture"),Xe=y("syncCodeInput"),k=y("loadCodeBtn"),we=y("behanceUrlInput"),S=y("fetchUrlBtn"),q=y("copyScriptBtn"),Ve=y("bookmarkletLink"),wt=y("pasteInput"),xt=y("parsePasteBtn"),Ye=y("statusBanner"),vt=y("statusBannerText"),D=y("bannerActionBtn"),Mt=y("previewCard"),Ct=y("studyTitle"),Et=y("studyAuthor"),kt=y("swatchBox"),St=y("swatchText"),qe=y("studyBadges"),Tt=y("optionsToggleBtn"),Ut=y("optionsChevron"),It=y("optionsBody"),xe=y("optWidth"),ve=y("optSpacing"),Me=y("optImages"),Ce=y("optGifs"),Ee=y("optVideos"),ke=y("optText"),Se=y("optEmbeds"),Te=y("optSlice"),L=y("optProxyUrl"),I=y("importBtn"),Y=y("progressCard"),je=y("progressLabel"),Lt=y("progressPct"),Bt=y("progressFill"),be=y("cancelImportBtn"),j=y("reportCard"),At=y("reportTitle"),Pt=y("reportSummary"),oe=y("reportWarnings"),_t=y("privacyLink"),C=null,F=!1,O=!1,J=null,P=null,X=null,_=null,V=!1;function U(e){parent.postMessage({pluginMessage:e},"*")}function M(e,t,n,r){Ye.className=`banner ${e}`,vt.textContent=t,n&&r?(D.textContent=n,D.classList.remove("hidden"),D.onclick=r):(D.classList.add("hidden"),D.onclick=null)}function ae(){Ye.classList.add("hidden")}function K(e){let t=e==="link";fe.classList.toggle("active",t),fe.setAttribute("aria-selected",String(t)),ye.classList.toggle("active",!t),ye.setAttribute("aria-selected",String(!t)),yt.classList.toggle("hidden",!t),bt.classList.toggle("hidden",t)}function Ue(){let e=z(L.value||R);Ve.href=Ae(e),Ve.title="Drag this link to your browser bookmarks bar",_t.href=`${e}${Pe}`}function Z(){let e=Number(xe.value),t=ve.value.trim(),n=t===""?null:Math.max(0,Number(t));return{targetWidth:Number.isFinite(e)&&e>=320?Math.round(e):1400,moduleSpacingOverride:n!==null&&Number.isFinite(n)?Math.round(n):null,sliceTallImages:Te.checked,includeImages:Me.checked,includeGifs:Ce.checked,includeVideos:Ee.checked,includeText:ke.checked,includeEmbeds:Se.checked,proxyUrl:z(L.value||R)}}function Oe(){let e=Z(),t={targetWidth:e.targetWidth,moduleSpacingOverride:e.moduleSpacingOverride,sliceTallImages:e.sliceTallImages,includeImages:e.includeImages,includeGifs:e.includeGifs,includeVideos:e.includeVideos,includeText:e.includeText,includeEmbeds:e.includeEmbeds,proxyUrl:e.proxyUrl};U({type:"SAVE_SETTINGS",settings:t})}function Ft(e){typeof e.targetWidth=="number"&&(xe.value=String(e.targetWidth)),e.moduleSpacingOverride!==void 0&&e.moduleSpacingOverride!==null&&(ve.value=String(e.moduleSpacingOverride)),typeof e.sliceTallImages=="boolean"&&(Te.checked=e.sliceTallImages),typeof e.includeImages=="boolean"&&(Me.checked=e.includeImages),typeof e.includeGifs=="boolean"&&(Ce.checked=e.includeGifs),typeof e.includeVideos=="boolean"&&(Ee.checked=e.includeVideos),typeof e.includeText=="boolean"&&(ke.checked=e.includeText),typeof e.includeEmbeds=="boolean"&&(Se.checked=e.includeEmbeds),typeof e.proxyUrl=="string"&&e.proxyUrl.trim()?L.value=e.proxyUrl:L.value=R,Ue()}async function le(){let e=z(L.value||R);try{let t=new AbortController,n=setTimeout(()=>t.abort(),2500),r=await fetch(`${e}/api/health`,{signal:t.signal});if(clearTimeout(n),!r.ok)throw new Error("bad status");V=!!(await r.json()).ok}catch{V=!1}return Je.classList.toggle("online",V),ft.textContent=V?"Relay Online":"Relay Offline",V}function Ie(e){C=e;let t=We(e);Ct.textContent=e.title,Et.textContent=`${e.author} \xB7 ${e.modules.length} module${e.modules.length===1?"":"s"} \xB7 ${e.canvas.moduleSpacing}px gap`,kt.style.backgroundColor=e.canvas.backgroundColor,St.textContent=e.canvas.backgroundColor,qe.innerHTML="";let n=[];t.images>0&&n.push({label:`${t.images} Image${t.images===1?"":"s"}`,highlight:!0}),t.gifs>0&&n.push({label:`${t.gifs} GIF${t.gifs===1?"":"s"}`,highlight:!0}),t.videos>0&&n.push({label:`${t.videos} Video${t.videos===1?"":"s"}`,highlight:!0}),t.grids>0&&n.push({label:`${t.grids} Grid${t.grids===1?"":"s"}`}),t.text>0&&n.push({label:`${t.text} Text`}),t.embeds>0&&n.push({label:`${t.embeds} Embed${t.embeds===1?"":"s"}`}),n.length===0&&n.push({label:"No media modules found"});for(let r of n){let i=document.createElement("span");i.className=`badge${r.highlight?" highlight":""}`,i.textContent=r.label,qe.appendChild(i)}Mt.classList.remove("hidden"),j.classList.add("hidden"),I.disabled=e.modules.length===0}async function Ke(){ae();let e=_e(Xe.value);if(!e){M("error","Enter a valid 6-character Sync Code (for example K7X-4M9).");return}k.disabled=!0,k.textContent="Loading\u2026";try{let t=Z(),n=await fetch(`${t.proxyUrl}/api/capture/${encodeURIComponent(e)}`),r=await n.json();if(!n.ok||!r.ok||!r.caseStudy){M("warning",r.message??"Sync Code not found or expired (codes expire after 10 minutes).");return}Ie(r.caseStudy),M("success",`Loaded "${r.caseStudy.title}" (${r.caseStudy.modules.length} modules). Ready to import!`)}catch(t){M("error",`Could not reach relay (${t instanceof Error?t.message:String(t)}). You can paste JSON directly in the Extension & Paste tab.`)}finally{k.disabled=!1,k.textContent="Load Code"}}async function Ze(){ae();let e=we.value.trim(),t=G(e);if(!t){M("error","Please paste a valid Behance gallery URL (e.g. https://www.behance.net/gallery/123456/Case-Study).");return}S.disabled=!0,S.textContent="Fetching\u2026";try{let n=Z();if(!await le()){M("warning","Relay server is offline. Use the 1-click Companion Chrome Extension or paste JSON in the Extension & Paste tab.","Open Extension & Paste",()=>K("capture"));return}let o=await(await fetch(`${n.proxyUrl}/api/fetch-project`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:t.normalizedUrl})})).json();if(!o.ok||!o.caseStudy){o.code==="CHALLENGE_REQUIRED"?M("warning",o.message??"Behance requested browser verification for direct fetch. Use the Companion Chrome Extension or Bookmarklet instead.","Open Extension & Paste",()=>K("capture")):M("error",o.message??"Could not fetch this Behance case study.");return}o.caseStudy.modules.length===0&&M("warning","Page fetched, but no media modules were found. Try capturing from your rendered Chrome tab instead.","Open Extension & Paste",()=>K("capture")),Ie(o.caseStudy)}catch(n){M("error",`Fetch failed: ${n instanceof Error?n.message:String(n)}`)}finally{S.disabled=!1,S.textContent="Fetch URL"}}async function $t(){let e=Z(),t=de(e.proxyUrl);try{await navigator.clipboard.writeText(t),q.textContent="Copied!",setTimeout(()=>{q.textContent="Copy Console Script"},1800),M("success","Copied! Open the Behance case study in Chrome, open DevTools Console, paste, and press Enter.")}catch{let n=document.createElement("textarea");n.value=t,document.body.appendChild(n),n.select(),document.execCommand("copy"),n.remove(),q.textContent="Copied!",setTimeout(()=>{q.textContent="Copy Console Script"},1800),M("success","Copied extractor script to clipboard.")}}function Rt(){ae();let e=wt.value.trim();if(!e){M("error","Paste extracted JSON or Behance page HTML first.");return}try{let t=ze(e,we.value.trim()||void 0);Ie(t),M("success",`Parsed "${t.title}" with ${t.modules.length} modules.`)}catch(t){M("error",t instanceof Error?t.message:"Failed to parse pasted content.")}}function se(e,t,n){let r=t>0?Math.min(100,Math.round(e/t*100)):0;je.textContent=n,Lt.textContent=`${r}%`,Bt.style.width=`${r}%`}async function Ht(e,t){if(e.type==="video"){if(!t.includeVideos)return null;let n=[e.url,...e.fallbackUrls??[]].filter(i=>!!i),r=await he(n,e.posterUrl,t.proxyUrl,e.width,e.height,e.embedUrl,e.provider);return{id:e.id,type:"video",width:r.width,height:r.height,caption:e.caption,asset:r}}if(e.type==="gif"&&!t.includeGifs||e.type==="image"&&!t.includeImages)return null;try{let n=await A([e.url,...e.fallbackUrls??[]],t.proxyUrl,!0),r=B(n.bytes,n.contentType,n.sourceUrl),i=await W(n.bytes,r,n.sourceUrl,!1,e.width,e.height);return{id:e.id,type:r==="gif"?"gif":"image",width:i.kind==="sliced-image"?i.totalWidth:i.width,height:i.kind==="sliced-image"?i.totalHeight:i.height,caption:e.caption,alt:e.alt,asset:i}}catch(n){return{id:e.id,type:e.type,width:e.width,height:e.height,caption:e.caption,alt:e.alt,errorNote:n instanceof Error?n.message:String(n)}}}async function Nt(e,t){if(e.type==="image"||e.type==="gif"){if(e.type==="image"&&!t.includeImages||e.type==="gif"&&!t.includeGifs)return null;try{let n=await A([e.url,...e.fallbackUrls??[]],t.proxyUrl,!0),r=B(n.bytes,n.contentType,n.sourceUrl),i=await W(n.bytes,r,n.sourceUrl,t.sliceTallImages,e.width,e.height);return{type:r==="gif"?"gif":"image",id:e.id,order:e.order,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment,asset:i,fallbackWidth:e.width,fallbackHeight:e.height}}catch(n){return{type:e.type,id:e.id,order:e.order,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment,fallbackWidth:e.width,fallbackHeight:e.height,errorNote:n instanceof Error?n.message:String(n)}}}if(e.type==="video"){if(!t.includeVideos)return null;let n=[e.url,...e.fallbackUrls??[]].filter(i=>!!i),r=await he(n,e.posterUrl,t.proxyUrl,e.width,e.height,e.embedUrl,e.provider);return{type:"video",id:e.id,order:e.order,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment,asset:r}}if(e.type==="grid"){let n=[];for(let r of e.rows){let i=[];for(let o of r.items){if(O)break;let a=await Ht(o,t);a&&i.push(a)}i.length>0&&n.push({items:i})}return n.length===0?null:{type:"grid",id:e.id,order:e.order,gutter:e.gutter,rows:n,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment}}if(e.type==="text")return t.includeText?{type:"text",id:e.id,order:e.order,blocks:e.blocks,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment}:null;if(e.type==="embed"){if(!t.includeEmbeds)return null;let n;if(e.posterUrl)try{let r=await A([e.posterUrl],t.proxyUrl,!0),i=B(r.bytes,r.contentType,r.sourceUrl),o=await W(r.bytes,i,r.sourceUrl,!1,e.width,e.height);(o.kind==="image"||o.kind==="gif")&&(n=o.bytes)}catch{}return{type:"embed",id:e.id,order:e.order,embedUrl:e.embedUrl,provider:e.provider,width:e.width,height:e.height,posterBytes:n,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment}}return e.type==="spacer"?{type:"spacer",id:e.id,order:e.order,height:e.height,showDivider:e.showDivider,dividerColor:e.dividerColor}:null}function Gt(){return new Promise((e,t)=>{J=e,P=t})}function zt(){return new Promise((e,t)=>{X=e,_=t})}async function Wt(){if(!C||F)return;ae(),Oe();let e=Z();F=!0,O=!1,I.disabled=!0,S.disabled=!0,k.disabled=!0,be.disabled=!1,Y.classList.remove("hidden"),j.classList.add("hidden"),se(0,C.modules.length,"Creating case study frame\u2026");try{let t=Gt();U({type:"INIT_IMPORT",meta:{id:C.id,url:C.url,title:C.title,author:C.author,canvas:C.canvas,totalModules:C.modules.length},options:e}),await t;let n=C.modules.length;for(let r=0;r<n;r++){if(O){U({type:"CANCEL_IMPORT"});return}let i=C.modules[r];se(r,n,`Importing ${r+1}/${n}: ${i.type.toUpperCase()}\u2026`);let o=await Nt(i,e);if(!o){se(r+1,n,`Skipped ${i.type}`);continue}let a=zt();U({type:"IMPORT_MODULE",index:r,module:o}),await a,se(r+1,n,`Imported ${r+1}/${n}: ${o.type.toUpperCase()}`)}if(O){U({type:"CANCEL_IMPORT"});return}U({type:"FINISH_IMPORT"})}catch(t){F=!1,I.disabled=!1,S.disabled=!1,k.disabled=!1,Y.classList.add("hidden"),M("error",`Import failed: ${t instanceof Error?t.message:String(t)}`)}}function Dt(e,t,n){At.textContent=`Imported "${e}"`;let r=[];if(t.images&&r.push(`${t.images} image${t.images===1?"":"s"}`),t.gifs&&r.push(`${t.gifs} GIF${t.gifs===1?"":"s"}`),t.videos&&r.push(`${t.videos} video${t.videos===1?"":"s"}`),t.videoFallbacks&&r.push(`${t.videoFallbacks} video poster fallback${t.videoFallbacks===1?"":"s"}`),t.grids&&r.push(`${t.grids} grid${t.grids===1?"":"s"}`),t.textBlocks&&r.push(`${t.textBlocks} text block${t.textBlocks===1?"":"s"}`),t.embeds&&r.push(`${t.embeds} embed${t.embeds===1?"":"s"}`),Pt.textContent=r.length>0?r.join(" \xB7 "):"Case study frame created.",oe.innerHTML="",n.length>0){j.className="banner warning";for(let i of n){let o=document.createElement("li");o.textContent=i,oe.appendChild(o)}oe.classList.remove("hidden")}else j.className="banner success",oe.classList.add("hidden");j.classList.remove("hidden")}window.addEventListener("message",e=>{let t=e.data?.pluginMessage;if(t){if(t.type==="SETTINGS_LOADED"){Ft(t.settings),le();return}if(t.type==="IMPORT_READY"){J?.(),J=null,P=null;return}if(t.type==="MODULE_DONE"){X?.({counts:t.counts,warnings:t.warnings}),X=null,_=null;return}if(t.type==="IMPORT_COMPLETE"){F=!1,I.disabled=!1,S.disabled=!1,k.disabled=!1,Y.classList.add("hidden"),Dt(t.frameName,t.stats,t.warnings);return}if(t.type==="IMPORT_CANCELLED"){F=!1,I.disabled=!1,S.disabled=!1,k.disabled=!1,Y.classList.add("hidden"),P?.(new Error("Cancelled")),_?.(new Error("Cancelled")),J=null,P=null,X=null,_=null,M("warning","Import cancelled.");return}t.type==="IMPORT_ERROR"&&(F=!1,I.disabled=!1,S.disabled=!1,k.disabled=!1,Y.classList.add("hidden"),P?.(new Error(t.message)),_?.(new Error(t.message)),J=null,P=null,X=null,_=null,M("error",t.message))}});fe.addEventListener("click",()=>K("link"));ye.addEventListener("click",()=>K("capture"));Je.addEventListener("click",()=>{le()});k.addEventListener("click",()=>{Ke()});Xe.addEventListener("keydown",e=>{e.key==="Enter"&&Ke()});S.addEventListener("click",()=>{Ze()});we.addEventListener("keydown",e=>{e.key==="Enter"&&Ze()});q.addEventListener("click",()=>{$t()});xt.addEventListener("click",Rt);Tt.addEventListener("click",()=>{let e=It.classList.toggle("hidden");Ut.textContent=e?"\u25B8":"\u25BE"});L.addEventListener("input",Ue);I.addEventListener("click",()=>{Wt()});be.addEventListener("click",()=>{O=!0,be.disabled=!0,je.textContent="Cancelling\u2026"});for(let e of[xe,ve,Me,Ce,Ee,ke,Se,Te,L])e.addEventListener("change",Oe);Ue();U({type:"LOAD_SETTINGS"});le();})();
+`).replace(/[ \t]{2,}/g," ").trim()}function A(e,t="#FFFFFF"){if(typeof e!="string")return t;let n=e.trim();if(/^#[0-9a-fA-F]{6}$/.test(n))return n.toUpperCase();if(/^#[0-9a-fA-F]{3}$/.test(n)){let i=n[1],o=n[2],a=n[3];return`#${i}${i}${o}${o}${a}${a}`.toUpperCase()}let r=n.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);if(r){let i=o=>Math.max(0,Math.min(255,Number(o))).toString(16).padStart(2,"0");return`#${i(r[1])}${i(r[2])}${i(r[3])}`.toUpperCase()}return t}function _(e){if(!e||typeof e!="string")return null;let t=e.trim(),n;try{n=new URL(/^https?:\/\//i.test(t)?t:`https://${t}`)}catch{return null}let r=n.hostname.toLowerCase();if(r!=="behance.net"&&r!=="www.behance.net"&&!r.endsWith(".behance.net"))return null;let i=n.pathname.match(/^\/gallery\/(\d+)(?:\/([^/?#]+))?/i);if(i){let a=i[1],l=i[2]??"";return{projectId:a,slug:l,normalizedUrl:l?`https://www.behance.net/gallery/${a}/${l}`:`https://www.behance.net/gallery/${a}`}}let o=n.pathname.match(/^\/embed\/project\/(\d+)/i);if(o){let a=o[1];return{projectId:a,slug:"",normalizedUrl:`https://www.behance.net/gallery/${a}`}}return null}function K(e){return/\.gif(?:[?#]|$)/i.test(e)}function st(e){return/\.(?:mp4|webm|mov|m4v)(?:[?#]|$)/i.test(e)}var at=/^(https?:\/\/[^/]+\/project_modules\/)([^/]+)(\/[^?#]+)([?#].*)?$/i;function Z(e,t="max"){let n=R(e);if(n.length===0)return[];let r=t==="standard"?["1400","1400_opt_1","max_1200"]:["source","max_3840","fs","2800_opt_1","max_1920","1400"],i=["source","original"],o=[];for(let a of n){let l=a.match(at);if(!l)continue;let[,s,,c,u=""]=l,f=K(a)?i:r;for(let p of f)o.push(`${s}${p}${c}${u}`)}return R([...o,...n])}function R(e){let t=new Set,n=[];for(let r of e){let i=T(r);i&&!t.has(i)&&(t.add(i),n.push(i))}return n}function de(e,t){if(t)return"full";let n=d(e)?.toLowerCase();return n==="left"||n==="center"||n==="right"||n==="full"?n:"center"}function lt(e,t){let n=d(e.mime_type)??d(e.mimeType)??"";if(/image\/gif/i.test(n)||e.is_gif===!0||e.isGif===!0||d(e.type)?.toLowerCase()==="gif")return!0;let i=T(d(e.src)??(g(e.sizes)?d(e.sizes.original):void 0));return!!(i&&K(i)||t.some(o=>K(o)))}function be(e){let t=e,n=g(t.sizes)?t.sizes:g(t.image)&&g(t.image.sizes)?t.image.sizes:void 0;!n&&!d(t.src)&&!d(t.original)&&Array.isArray(t.components)&&t.components.length===1&&g(t.components[0])&&(t=t.components[0],n=g(t.sizes)?t.sizes:g(t.image)&&g(t.image.sizes)?t.image.sizes:void 0);let r=[];if(n)for(let[h,w]of Object.entries(n)){let v=d(w)??(g(w)?d(w.url):void 0),E=T(v);E&&r.push({key:h.toLowerCase(),url:E})}let i=[d(t.src),d(t.original),d(t.url),d(t.source),g(t.image)?d(t.image.src):void 0,g(t.image)?d(t.image.url):void 0],o=d(t.srcset);if(o){let h=o.split(",").map(w=>w.trim().split(/\s+/)).map(([w,v])=>({url:T(w),score:v?.endsWith("w")?Number.parseInt(v,10):v?.endsWith("x")?Number.parseFloat(v)*1e3:0})).filter(w=>!!w.url).sort((w,v)=>v.score-w.score);for(let w of h)i.push(w.url)}let a=R([...r.map(h=>h.url),...i]);if(a.length===0)return null;let l=lt(t,a),s=["original","max_3840","fs","max_2800","max_1920","hd","size_1400","max_1400","1400_opt","1400_opt_1","1400","max_1400_opt","max_1200_webp","max_1200","1200","disp","max_800","804","all_encompassing"],c=[];if(l)for(let h of a)K(h)&&c.push(h);for(let h of s){let w=r.find(v=>v.key===h);w&&c.push(w.url)}for(let h of r)c.push(h.url);let u=R([...c,...i]);if(u.length===0)return null;let f=Z(u,"max"),p=g(t.dimensions)?t.dimensions:g(t.original_dimensions)?t.original_dimensions:void 0,m=x(p?.original&&g(p.original)?p.original.width:void 0)??x(p?.width)??x(t.original_width)??x(t.width)??x(t.flex_width)??1400,b=x(p?.original&&g(p.original)?p.original.height:void 0)??x(p?.height)??x(t.original_height)??x(t.height)??x(t.flex_height)??Math.round(m*.65);return{url:f[0],fallbackUrls:f.slice(1),isGif:l,width:Math.max(1,Math.round(m)),height:Math.max(1,Math.round(b))}}function xe(e){let t=e.toLowerCase();return t.includes("youtube.com")||t.includes("youtu.be")?"YouTube":t.includes("vimeo.com")?"Vimeo":t.includes("figma.com")?"Figma":t.includes("adobe.com")||t.includes("behance.net")?"Behance":t.includes("spotify.com")?"Spotify":t.includes("soundcloud.com")?"SoundCloud":t.includes("codepen.io")?"CodePen":t.includes("sketchfab.com")?"Sketchfab":"Embed"}function Ge(e){let t=e.match(/<iframe[^>]*\bsrc=["']([^"']+)["']/i),n=e.match(/<iframe[^>]*\bwidth=["']?(\d+)/i),r=e.match(/<iframe[^>]*\bheight=["']?(\d+)/i);return{src:T(t?.[1]),width:n?Number(n[1]):void 0,height:r?Number(r[1]):void 0}}function We(e){let t=[d(e.poster),d(e.posterUrl),d(e.poster_url),d(e.thumbnail),d(e.thumbnail_url)];for(let n of["backup_images","covers","images"]){let r=e[n];if(g(r)){let i=Object.entries(r).filter(([,o])=>typeof o=="string").sort(([o],[a])=>{let l=Number.parseInt(o.replace(/\D+/g,""),10)||0;return(Number.parseInt(a.replace(/\D+/g,""),10)||0)-l});for(let[,o]of i)t.push(d(o))}}return R(t)[0]}function we(e){let t=[],n=[d(e.embedUrl),d(e.embed_url),d(e.player_url)],r=d(e.src)??d(e.video_url)??d(e.url);if(r&&(st(r)||r.includes("/vbe/")||r.includes("video")?t.push(r):/youtube|vimeo|player/i.test(r)?n.push(r):t.push(r)),Array.isArray(e.sources)){let m=e.sources.filter(g).map(b=>({url:d(b.src)??d(b.url),type:d(b.type)??"",width:x(b.width)??0})).sort((b,h)=>{let w=b.type.includes("mp4")||b.url&&/\.mp4/i.test(b.url)?1:0,v=h.type.includes("mp4")||h.url&&/\.mp4/i.test(h.url)?1:0;return w!==v?v-w:h.width-b.width});for(let b of m)b.url&&t.push(b.url)}let i=d(e.embed)??d(e.html)??d(e.original_embed),o,a;if(i){let m=i.match(/<source[^>]*\bsrc=["']([^"']+)["']/gi);if(m)for(let h of m){let w=h.match(/\bsrc=["']([^"']+)["']/i);w?.[1]&&t.push(w[1])}let b=Ge(i);b.src&&n.push(b.src),o=b.width,a=b.height}let l=R(t),s=R(n)[0],c=We(e),u=Math.max(1,Math.round(x(e.width)??x(e.flex_width)??o??1280)),f=Math.max(1,Math.round(x(e.height)??x(e.flex_height)??a??720)),p=d(e.provider)??(s?xe(s):l.length>0?"Behance":void 0);return{url:l[0],fallbackUrls:l.slice(1),posterUrl:c,embedUrl:s,width:u,height:f,provider:p,loop:!!e.loop,autoplay:!!e.autoplay}}function He(e){if(!e)return;let t=e.match(/text-align\s*:\s*(left|center|right)/i);if(!t)return;let n=t[1].toUpperCase();if(n==="LEFT"||n==="CENTER"||n==="RIGHT")return n}function ct(e){if(!e)return;let t=e.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i);if(t)return A(t[1],"")}function dt(e){if(!e)return;let t=e.match(/font-size\s*:\s*(\d+(?:\.\d+)?)\s*px/i);if(!t)return;let n=Number(t[1]);return Number.isFinite(n)&&n>=8&&n<=160?Math.round(n):void 0}function ut(e){let t=d(e.text)??d(e.html)??d(e.text_plain)??"";if(!t)return[];let n=He(d(e.alignment))??(d(e.alignment)?.toUpperCase()==="CENTER"?"CENTER":d(e.alignment)?.toUpperCase()==="RIGHT"?"RIGHT":"LEFT"),r=/<(h[1-6]|p|div|li|blockquote)\b([^>]*)>([\s\S]*?)<\/\1>/gi,i=[],o;for(;(o=r.exec(t))!==null;){let a=o[1].toLowerCase(),l=o[2]??"",s=o[3]??"",c=ye(s.replace(/<br\s*\/?>/gi,`
+`));if(!c)continue;let f=l.match(/\bstyle=["']([^"']+)["']/i)?.[1],p=l.match(/\bclass=["'][^"']*(left|center|right)[^"']*["']/i)?.[1]?.toUpperCase(),m="body";a==="h1"||a==="h2"?m="heading":a==="h3"||a==="h4"?m="subheading":(a==="h5"||a==="h6")&&(m="caption");let b=He(f)??(p==="CENTER"||p==="RIGHT"||p==="LEFT"?p:n),h=ct(f)||void 0,w=dt(f),v=m==="heading"||m==="subheading"||/<(?:strong|b)\b/i.test(s)||/font-weight\s*:\s*(?:bold|[6-9]00)/i.test(f??"");i.push({text:c,role:m,align:b,...h?{color:h}:{},...w?{fontSize:w}:{},...v?{bold:v}:{}})}if(i.length===0){let a=ye(t.replace(/<br\s*\/?>/gi,`
+`));a&&i.push({text:a,role:"body",align:n})}return i}function ze(e,t,n){if((d(e.type)?.toLowerCase()??"image")==="video"){let o=we(e);return!o.url&&!o.posterUrl&&!o.embedUrl?null:{type:"video",id:t,order:n,url:o.url,fallbackUrls:o.fallbackUrls,posterUrl:o.posterUrl,embedUrl:o.embedUrl,width:o.width,height:o.height,provider:o.provider,caption:d(e.caption)}}let i=be(e);return i?i.isGif?{type:"gif",id:t,order:n,url:i.url,fallbackUrls:i.fallbackUrls,width:i.width,height:i.height,alt:d(e.alt)??d(e.caption),caption:d(e.caption)}:{type:"image",id:t,order:n,url:i.url,fallbackUrls:i.fallbackUrls,width:i.width,height:i.height,alt:d(e.alt)??d(e.caption),caption:d(e.caption)}:null}function pt(e,t,n,r=1400){let i=Array.isArray(e.components)?e.components:Array.isArray(e.images)?e.images:[];if(i.length===0)return null;let o=x(e.gutter)??(g(e.styles)&&g(e.styles.spacing)?x(e.styles.spacing.gutter):void 0)??10,a=[];for(let s=0;s<i.length;s++){let c=i[s];if(!g(c))continue;let u=ze(c,`${t}-c${s+1}`,s);if(!u)continue;let f=x(c.row)??x(c.row_index)??x(c.rowIndex),p=x(c.flex_width)??x(c.flexWidth);a.push({item:u,rowIndex:f,flexWidth:p})}if(a.length===0)return null;let l=[];if(a.every(s=>s.rowIndex!==void 0)){let s=new Map;for(let u of a){let f=u.rowIndex,p=s.get(f)??[];p.push(u.item),s.set(f,p)}let c=[...s.keys()].sort((u,f)=>u-f);for(let u of c)l.push({items:s.get(u)??[]})}else if(a.some(s=>s.flexWidth!==void 0&&s.flexWidth>0)){let s=[],c=0,u=r*1.05;for(let f of a){let p=f.flexWidth??f.item.width;s.length>0&&c+p>u&&(l.push({items:s}),s=[],c=0),s.push(f.item),c+=p+o}s.length>0&&l.push({items:s})}else if(a.length<=3)l.push({items:a.map(s=>s.item)});else{let s=0;for(;s<a.length;){let c=a.length-s,u=c===3?3:Math.min(2,c);l.push({items:a.slice(s,s+u).map(f=>f.item)}),s+=u}}return{type:"grid",id:t,order:n,gutter:Math.max(0,Math.round(o)),rows:l,caption:d(e.caption),fullBleed:!!(e.full_bleed??e.fullBleed),alignment:de(e.alignment,!!(e.full_bleed??e.fullBleed))}}function De(e,t,n){let r=d(e.id!==void 0?String(e.id):void 0)??`mod-${t+1}`,i=d(e.type)?.toLowerCase()??"",o=!!(e.full_bleed??e.fullBleed),a=de(e.alignment,o),l=d(e.caption);if(i==="image"||i==="gif"){let c=be(e);return c?c.isGif||i==="gif"?{type:"gif",id:r,order:t,url:c.url,fallbackUrls:c.fallbackUrls,width:c.width,height:c.height,alt:d(e.alt)??l,caption:l,fullBleed:o,alignment:a}:{type:"image",id:r,order:t,url:c.url,fallbackUrls:c.fallbackUrls,width:c.width,height:c.height,alt:d(e.alt)??l,caption:l,fullBleed:o,alignment:a}:null}if(i==="media_collection"||i==="grid"||i==="photo_grid")return pt(e,r,t,n);if(i==="video"){let c=we(e);return!c.url&&!c.posterUrl&&!c.embedUrl?null:{type:"video",id:r,order:t,url:c.url,fallbackUrls:c.fallbackUrls,posterUrl:c.posterUrl,embedUrl:c.embedUrl,width:c.width,height:c.height,loop:c.loop,autoplay:c.autoplay,provider:c.provider,caption:l,fullBleed:o,alignment:a}}if(i==="text"){let c=ut(e);return c.length===0?null:{type:"text",id:r,order:t,blocks:c,caption:l,fullBleed:o,alignment:a}}if(i==="embed"){let c=d(e.embed)??d(e.html)??d(e.original_embed),u=c?Ge(c):{},f=T(d(e.embedUrl)??d(e.embed_url)??d(e.url))??u.src;if(!f)return null;if(c&&/<video\b/i.test(c)){let m=we(e);if(m.url)return{type:"video",id:r,order:t,url:m.url,fallbackUrls:m.fallbackUrls,posterUrl:m.posterUrl,embedUrl:f,width:m.width,height:m.height,provider:m.provider,caption:l,fullBleed:o,alignment:a}}return{type:"embed",id:r,order:t,embedUrl:f,provider:d(e.provider)??xe(f),posterUrl:We(e),width:Math.max(1,Math.round(x(e.width)??u.width??1280)),height:Math.max(1,Math.round(x(e.height)??u.height??720)),html:c,caption:l,fullBleed:o,alignment:a}}if(i==="spacer"||i==="divider")return{type:"spacer",id:r,order:t,height:Math.max(1,Math.round(x(e.height)??(i==="divider"?1:40))),showDivider:i==="divider"||!!(e.showDivider??e.show_divider),dividerColor:d(e.dividerColor??e.divider_color)};let s=be(e);return s?s.isGif?{type:"gif",id:r,order:t,url:s.url,fallbackUrls:s.fallbackUrls,width:s.width,height:s.height,caption:l,fullBleed:o,alignment:a}:{type:"image",id:r,order:t,url:s.url,fallbackUrls:s.fallbackUrls,width:s.width,height:s.height,caption:l,fullBleed:o,alignment:a}:null}function ve(e,t,n=0){if(n>8||!e)return e;if(g(e)&&typeof e.__ref=="string"){let r=t[e.__ref];if(r)return ve(r,t,n+1)}return e}function ft(e,t){if(!g(e))return null;if(g(e.project)&&g(e.project.project)&&Array.isArray(e.project.project.modules))return{project:e.project.project,root:e};if(g(e.project)&&Array.isArray(e.project.modules))return{project:e.project,root:e};if(g(e.props)&&g(e.props.pageProps)&&g(e.props.pageProps.project)&&Array.isArray(e.props.pageProps.project.modules))return{project:e.props.pageProps.project,root:e};if(g(e.data)&&g(e.data.project)&&Array.isArray(e.data.project.modules))return{project:e.data.project,root:e};if(Array.isArray(e.modules))return{project:e,root:e};let n=[e],r=new WeakSet,i=null,o=-1,a=0;for(;n.length>0&&a<12e3;){let l=n.shift();if(a++,!r.has(l)){if(r.add(l),Array.isArray(l.modules)&&l.modules.length>0){let s=ve(l.modules[0],e);if(g(s)&&(typeof s.type=="string"||typeof s.__typename=="string"||s.sizes!==void 0||s.components!==void 0||s.src!==void 0||s.text!==void 0)){let u=l.modules.length;t&&String(l.id??"")===t&&(u+=1e4),(typeof l.name=="string"||typeof l.title=="string")&&(u+=50),g(l.styles)&&(u+=25),(g(l.owner)||Array.isArray(l.owners))&&(u+=25),u>o&&(o=u,i=l)}}for(let s of Object.values(l))if(g(s)&&!r.has(s))n.push(s);else if(Array.isArray(s)&&s.length>0&&s.length<=200)for(let c of s)g(c)&&!r.has(c)&&n.push(c)}}return i?{project:i,root:e}:null}function mt(e){if(g(e.owner)){let t=d(e.owner.display_name)??d(e.owner.username)??d(e.owner.first_name);if(t)return t}if(Array.isArray(e.owners)&&e.owners.length>0&&g(e.owners[0])){let t=e.owners[0],n=d(t.display_name)??d(t.username);if(n)return n}return d(e.author)??"Behance Creator"}function ht(e){let t=g(e.styles)?e.styles:{},n=g(t.background)?t.background:{},r=A(n.color??t.backgroundColor??t.background_color,"#FFFFFF"),i=g(t.spacing)?t.spacing:{},o=g(i.modules)?i.modules:{},a=x(o.top)??x(i.top)??0,l=x(o.bottom)??x(i.bottom)??0,s=Math.max(0,Math.round(a+l>0?Math.max(a,l):x(t.moduleSpacing)??0)),c=g(t.dividers)?t.dividers:{},u=d(c.color),f=u?A(u,""):void 0;return{backgroundColor:r,maxWidth:Math.max(320,Math.round(x(t.maxWidth)??x(e.maxWidth)??1400)),moduleSpacing:s,...f?{dividerColor:f}:{}}}function gt(e,t){let n=g(e.canvas)?e.canvas:{},r={backgroundColor:A(n.backgroundColor,"#FFFFFF"),maxWidth:Math.max(320,Math.round(x(n.maxWidth)??1400)),moduleSpacing:Math.max(0,Math.round(x(n.moduleSpacing)??0)),...d(n.dividerColor)?{dividerColor:A(n.dividerColor,"#E5E5E5")}:{}},i=Array.isArray(e.modules)?e.modules:[],o=[];for(let a=0;a<i.length;a++){let l=i[a];if(!g(l))continue;if(l.type==="grid"&&Array.isArray(l.rows)){let c=[];for(let u of l.rows){if(!g(u)||!Array.isArray(u.items))continue;let f=[];for(let p=0;p<u.items.length;p++){let m=u.items[p];if(!g(m))continue;let b=ze(m,d(m.id)??`grid-${a}-${p}`,p);b&&f.push(b)}f.length>0&&c.push({items:f})}c.length>0&&o.push({type:"grid",id:d(l.id)??`mod-${a+1}`,order:a,gutter:Math.max(0,Math.round(x(l.gutter)??10)),rows:c,caption:d(l.caption),fullBleed:!!l.fullBleed,alignment:de(l.alignment,!!l.fullBleed)});continue}if(l.type==="text"&&Array.isArray(l.blocks)){let c=l.blocks.filter(g).map(u=>{let f=d(u.align)?.toUpperCase(),p=f==="CENTER"||f==="RIGHT"?f:"LEFT",m=d(u.role),b=m==="heading"||m==="subheading"||m==="caption"?m:"body";return{text:d(u.text)??"",role:b,align:p,...d(u.color)?{color:A(u.color,"#111111")}:{},...x(u.fontSize)?{fontSize:Math.round(x(u.fontSize))}:{},...typeof u.bold=="boolean"?{bold:u.bold}:{}}}).filter(u=>u.text.length>0);c.length>0&&o.push({type:"text",id:d(l.id)??`mod-${a+1}`,order:a,blocks:c,caption:d(l.caption),fullBleed:!!l.fullBleed,alignment:de(l.alignment,!!l.fullBleed)});continue}let s=De(l,a,r.maxWidth);s&&o.push(s)}return{version:"behance-to-figma-v1",id:d(e.id)??_(d(e.url)??t??"")?.projectId??"unknown",url:d(e.url)??t??"",title:d(e.title)??"Behance Case Study",author:d(e.author)??"Behance Creator",canvas:r,modules:o.map((a,l)=>({...a,order:l})),...d(e.capturedAt)?{capturedAt:d(e.capturedAt)}:{}}}function Ne(e,t){if(g(e)&&e.version==="behance-to-figma-v1")return gt(e,t);let n=t?_(t)?.projectId:void 0,r=ft(e,n);if(!r)return null;let{project:i,root:o}=r,a=ht(i),l=Array.isArray(i.modules)?i.modules:[],s=[];for(let f=0;f<l.length;f++){let p=ve(l[f],o);if(!g(p))continue;let m=De(p,f,a.maxWidth);m&&s.push(m)}let c=d(i.url)??t??"";return{version:"behance-to-figma-v1",id:d(i.id!==void 0?String(i.id):void 0)??_(c)?.projectId??"unknown",url:c,title:d(i.name)??d(i.title)??"Behance Case Study",author:mt(i),canvas:a,modules:s.map((f,p)=>({...f,order:p}))}}function yt(e,t){let n=e.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i)??e.match(/<title[^>]*>([^<]+)<\/title>/i),r=n?Y(n[1]).replace(/\s+on\s+Behance\s*$/i,"").trim():"Behance Case Study",i=e.match(/background-color\s*:\s*(#[0-9a-fA-F]{3,6}|rgb\([^)]+\))/i),o=i?A(i[1],"#FFFFFF"):"#FFFFFF",a=[],l=new Set,s=0,c=/<video\b([^>]*)>([\s\S]*?)<\/video>|<iframe\b([^>]*)>|<img\b([^>]*)>|<(h[1-3]|p)\b[^>]*class=["'][^"']*(?:Project-text|main-text|caption)[^"']*["'][^>]*>([\s\S]*?)<\/\5>/gi,u;for(;(u=c.exec(e))!==null;){if(u[1]!==void 0||u[2]!==void 0){let p=u[1]??"",m=u[2]??"",b=p.match(/\bsrc=["']([^"']+)["']/i)?.[1],h=m.match(/<source[^>]*\bsrc=["']([^"']+)["']/i)?.[1],w=p.match(/\bposter=["']([^"']+)["']/i)?.[1],v=T(b??h);v&&!l.has(v)&&(l.add(v),a.push({type:"video",id:`html-vid-${s+1}`,order:s++,url:v,posterUrl:T(w),width:Number(p.match(/\bwidth=["']?(\d+)/i)?.[1]??1280),height:Number(p.match(/\bheight=["']?(\d+)/i)?.[1]??720),provider:"Behance"}));continue}if(u[3]!==void 0){let p=u[3],m=T(p.match(/\bsrc=["']([^"']+)["']/i)?.[1]);m&&!l.has(m)&&!/recaptcha|googletagmanager|doubleclick/i.test(m)&&(l.add(m),a.push({type:"embed",id:`html-emb-${s+1}`,order:s++,embedUrl:m,provider:xe(m),width:Number(p.match(/\bwidth=["']?(\d+)/i)?.[1]??1280),height:Number(p.match(/\bheight=["']?(\d+)/i)?.[1]??720)}));continue}if(u[4]!==void 0){let p=u[4],m=p.match(/\bsrcset=["']([^"']+)["']/i)?.[1],b;m&&(b=m.split(",").map(S=>S.trim().split(/\s+/)).map(([S,L])=>({url:T(S),score:L?.endsWith("w")?Number.parseInt(L,10):L?.endsWith("x")?Number.parseFloat(L)*1400:0})).filter(S=>!!S.url).sort((S,L)=>L.score-S.score)[0]?.url);let h=T(b??p.match(/\bdata-src=["']([^"']+)["']/i)?.[1]??p.match(/\bsrc=["']([^"']+)["']/i)?.[1]);if(!h||l.has(h)||/\/avatars?\/|\/profile_images\/|icon|logo|badge|blank\.gif|1x1\./i.test(h)||!/behance\.net|adobe\.com|mir-s3-cdn|\/project_modules\//i.test(h)&&!/\.(?:png|jpe?g|gif|webp)(?:[?#]|$)/i.test(h))continue;l.add(h);let w=Number(p.match(/\bwidth=["']?(\d+)/i)?.[1]??1400),v=Number(p.match(/\bheight=["']?(\d+)/i)?.[1]??900),E=p.match(/\balt=["']([^"']*)["']/i)?.[1],B=Z([h],"max"),G=B[0]??h,J=B.slice(1);K(h)?a.push({type:"gif",id:`html-gif-${s+1}`,order:s++,url:G,fallbackUrls:J,width:Math.max(1,w),height:Math.max(1,v),alt:E?Y(E):void 0}):a.push({type:"image",id:`html-img-${s+1}`,order:s++,url:G,fallbackUrls:J,width:Math.max(1,w),height:Math.max(1,v),alt:E?Y(E):void 0});continue}if(u[5]&&u[6]){let p=ye(u[6]);if(p){let m=u[5].toLowerCase();a.push({type:"text",id:`html-txt-${s+1}`,order:s++,blocks:[{text:p,role:m==="h1"||m==="h2"?"heading":m==="h3"?"subheading":"body",align:"LEFT"}]})}}}let f=t?_(t):null;return{version:"behance-to-figma-v1",id:f?.projectId??"unknown",url:f?.normalizedUrl??t??"",title:r,author:"Behance Creator",canvas:{backgroundColor:o,maxWidth:1400,moduleSpacing:0},modules:a}}function Me(e,t){let n=e.trim();if(!n)throw new Error("Input is empty. Paste a Behance JSON capture or page HTML.");if(n.startsWith("{")||n.startsWith("[")){let i;try{i=JSON.parse(n)}catch(a){throw new Error(`Invalid JSON payload: ${a instanceof Error?a.message:String(a)}`)}let o=Ne(i,t);if(!o)throw new Error("JSON does not contain a recognizable Behance case study or project modules.");return o}let r=[/<script[^>]*\bid=["']beconfig-store_state["'][^>]*>([\s\S]*?)<\/script>/i,/<script[^>]*\bid=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i];for(let i of r){let o=n.match(i);if(o?.[1])try{let a=JSON.parse(o[1].trim()),l=Ne(a,t);if(l&&l.modules.length>0)return l}catch{}}return yt(n,t)}function Ve(e){let t=0,n=0,r=0,i=0,o=0,a=0,l=0;for(let s of e.modules)if(s.type==="image")t++;else if(s.type==="gif")n++;else if(s.type==="video")r++;else if(s.type==="grid"){i++;for(let c of s.rows)for(let u of c.items)u.type==="image"?t++:u.type==="gif"?n++:u.type==="video"&&r++}else s.type==="text"?o++:s.type==="embed"?a++:s.type==="spacer"&&l++;return{images:t,gifs:n,videos:r,grids:i,text:o,embeds:a,spacers:l,totalAssets:t+n+r+a}}function W(e,t="",n=""){if(e.length>=6){if(e[0]===71&&e[1]===73&&e[2]===70&&e[3]===56)return"gif";if(e[0]===137&&e[1]===80&&e[2]===78&&e[3]===71)return"png";if(e[0]===255&&e[1]===216&&e[2]===255)return"jpeg"}if(e.length>=12){if(e[0]===82&&e[1]===73&&e[2]===70&&e[3]===70&&e[8]===87&&e[9]===69&&e[10]===66&&e[11]===80)return"webp";if(e[4]===102&&e[5]===116&&e[6]===121&&e[7]===112)return"mp4";if(e[0]===26&&e[1]===69&&e[2]===223&&e[3]===163)return"webm"}let r=t.toLowerCase();if(r.includes("image/gif"))return"gif";if(r.includes("image/png"))return"png";if(r.includes("image/jpeg")||r.includes("image/jpg"))return"jpeg";if(r.includes("image/webp"))return"webp";if(r.includes("video/webm"))return"webm";if(r.includes("video/mp4")||r.includes("video/quicktime"))return"mp4";let i=n.toLowerCase();return/\.gif(?:[?#]|$)/.test(i)?"gif":/\.png(?:[?#]|$)/.test(i)?"png":/\.jpe?g(?:[?#]|$)/.test(i)?"jpeg":/\.webp(?:[?#]|$)/.test(i)?"webp":/\.webm(?:[?#]|$)/.test(i)?"webm":/\.(?:mp4|mov|m4v)(?:[?#]|$)/.test(i)?"mp4":"unknown"}function bt(e){if(e.length<10||e[0]!==71||e[1]!==73||e[2]!==70||e[3]!==56)return null;let t=e[6]|e[7]<<8,n=e[8]|e[9]<<8;return t<=0||n<=0?null:{width:t,height:n}}function j(e){return e.trim().replace(/\/+$/,"")}async function z(e,t,n=!0){let r=e.filter(a=>typeof a=="string"&&a.trim().length>0);if(r.length===0)throw new Error("No media URL available.");let i=j(t),o=[];for(let a of r){let l=n?[{target:a,label:"direct"},...i?[{target:`${i}/api/media?url=${encodeURIComponent(a)}`,label:"proxy"}]:[]]:[...i?[{target:`${i}/api/media?url=${encodeURIComponent(a)}`,label:"proxy"}]:[],{target:a,label:"direct"}];for(let s of l)try{let c=await fetch(s.target,{method:"GET"});if(!c.ok){if(o.push(`${s.label} HTTP ${c.status}`),s.label==="direct"&&(c.status===404||c.status===410))break;continue}let u=await c.arrayBuffer();if(u.byteLength===0){o.push(`${s.label} empty body`);continue}return{bytes:new Uint8Array(u),contentType:c.headers.get("content-type")??"",sourceUrl:a}}catch(c){o.push(`${s.label}: ${c instanceof Error?c.message:String(c)}`)}}throw new Error(`Failed to download media (${o.slice(0,3).join("; ")})`)}async function wt(e,t){let n=new Uint8Array(e.byteLength);n.set(e);let r=new Blob([n.buffer],{type:t||"application/octet-stream"});if(typeof createImageBitmap=="function"){let a=await createImageBitmap(r);return{width:a.width,height:a.height,draw:(l,s,c,u,f,p,m,b,h)=>{l.drawImage(a,s,c,u,f,p,m,b,h)},cleanup:()=>a.close()}}let i=URL.createObjectURL(r),o=new Image;return await new Promise((a,l)=>{o.onload=()=>a(),o.onerror=()=>l(new Error("Image decoding failed.")),o.src=i}),{width:o.naturalWidth,height:o.naturalHeight,draw:(a,l,s,c,u,f,p,m,b)=>{a.drawImage(o,l,s,c,u,f,p,m,b)},cleanup:()=>URL.revokeObjectURL(i)}}async function Oe(e){let n=await(await new Promise((r,i)=>{e.toBlob(o=>{o?r(o):i(new Error("Canvas PNG export failed."))},"image/png")})).arrayBuffer();return new Uint8Array(n)}async function ee(e,t,n,r,i,o){if(t==="gif"){let s=bt(e);return{kind:"gif",bytes:e,width:s?.width??Math.max(1,i),height:s?.height??Math.max(1,o),sourceUrl:n}}let a={gif:"image/gif",png:"image/png",jpeg:"image/jpeg",webp:"image/webp",mp4:"video/mp4",webm:"video/webm",unknown:"application/octet-stream"},l;try{l=await wt(e,a[t])}catch{if(t==="png"||t==="jpeg")return{kind:"image",bytes:e,width:Math.max(1,i),height:Math.max(1,o),sourceUrl:n};throw new Error(`Unsupported or unreadable image format: ${t}`)}try{let s=l.width||i,c=l.height||o,u=t!=="png"&&t!=="jpeg",f=s>4096||c>4096;if(!u&&!f)return{kind:"image",bytes:e,width:s,height:c,sourceUrl:n};if(r&&c>4096){let E=s>4096?4096/s:1,B=Math.max(1,Math.round(s*E)),G=Math.max(1,Math.round(c*E)),J=[],q=0;for(;q<G;){let S=Math.min(4e3,G-q),L=q/E,it=S/E,ae=document.createElement("canvas");ae.width=B,ae.height=S;let le=ae.getContext("2d");if(!le)throw new Error("Could not initialize 2D canvas context.");le.imageSmoothingEnabled=!0,le.imageSmoothingQuality="high",l.draw(le,0,L,s,it,0,0,B,S);let ot=await Oe(ae);J.push({bytes:ot,width:B,height:S}),q+=S}return{kind:"sliced-image",slices:J,totalWidth:B,totalHeight:G,sourceUrl:n}}let p=Math.min(1,4096/Math.max(s,c)),m=Math.max(1,Math.round(s*p)),b=Math.max(1,Math.round(c*p)),h=document.createElement("canvas");h.width=m,h.height=b;let w=h.getContext("2d");if(!w)throw new Error("Could not initialize 2D canvas context.");return w.imageSmoothingEnabled=!0,w.imageSmoothingQuality="high",l.draw(w,0,0,s,c,0,0,m,b),{kind:"image",bytes:await Oe(h),width:m,height:b,sourceUrl:n}}finally{l.cleanup()}}async function xt(e,t){let n=new Uint8Array(e.byteLength);n.set(e);let r=new Blob([n.buffer],{type:t}),i=URL.createObjectURL(r),o=document.createElement("video");o.muted=!0,o.preload="metadata";try{return await new Promise(l=>{let s=setTimeout(()=>l(null),3500);o.onloadedmetadata=()=>{clearTimeout(s),o.videoWidth>0&&o.videoHeight>0?l({width:o.videoWidth,height:o.videoHeight}):l(null)},o.onerror=()=>{clearTimeout(s),l(null)},o.src=i})}finally{o.removeAttribute("src"),o.load(),URL.revokeObjectURL(i)}}async function Ce(e,t,n,r,i,o,a){let l=Math.max(1,r),s=Math.max(1,i),c,u,f;if(e.length>0)try{let h=await z(e,n,!1);if(h.bytes.byteLength>104857600)f="Video exceeds Figma 100 MB limit; placed poster fallback.";else{let w=W(h.bytes,h.contentType,h.sourceUrl);if(w==="mp4"||w==="webm"||h.contentType.startsWith("video/")){c=h.bytes,u=h.sourceUrl;let v=await xt(h.bytes,w==="webm"?"video/webm":"video/mp4");v&&(l=v.width,s=v.height)}else f=`Video URL returned unsupported format (${w}); placed poster fallback.`}}catch(h){f=h instanceof Error?h.message:String(h)}else f="No direct video stream found; placed poster placeholder.";let p,m,b;if(t)try{let h=await z([t],n,!0),w=W(h.bytes,h.contentType,h.sourceUrl),v=await ee(h.bytes,w,h.sourceUrl,!1,l,s);(v.kind==="image"||v.kind==="gif")&&(p=v.bytes,m=v.width,b=v.height)}catch{}return{kind:"video",videoBytes:c,posterBytes:p,posterWidth:m,posterHeight:b,width:l,height:s,sourceUrl:u??e[0],embedUrl:o,provider:a,errorNote:f}}function y(e){let t=document.getElementById(e);if(!t)throw new Error(`Missing DOM element: #${e}`);return t}var ke=y("serverStatusBtn"),vt=y("serverStatusText"),Mt=y("primaryView"),Ct=y("manualView"),U=y("smartInput"),F=y("modePill"),C=y("loadBtn"),kt=y("openManualBtn"),St=y("backManualBtn"),Se=y("copyScriptBtn"),Qe=y("bookmarkletLink"),Ye=y("pasteInput"),Et=y("parsePasteBtn"),Ke=y("statusBanner"),Tt=y("statusBannerText"),te=y("bannerActionBtn"),Q=y("previewCard"),Ut=y("studyTitle"),It=y("studyMeta"),Lt=y("swatchBox"),Xe=y("optionsToggleBtn"),Bt=y("optionsChevron"),At=y("optionsBody"),Te=y("optWidth"),Ue=y("optSpacing"),Ie=y("optQuality"),Le=y("optImages"),Be=y("optGifs"),Ae=y("optVideos"),_e=y("optText"),Re=y("optEmbeds"),Fe=y("optSlice"),$=y("importBtn"),H=y("progressCard"),Ze=y("progressLabel"),_t=y("progressPct"),Rt=y("progressFill"),Ee=y("cancelImportBtn"),pe=y("reportCard"),Ft=y("reportTitle"),Pt=y("reportSummary"),Je=y("reportWarnWrap"),$t=y("reportWarnCount"),qe=y("reportWarnings"),Ht=y("resetBtn"),Nt=y("privacyLink"),k=null,N=!1,ie=!1,ne=null,V=null,re=null,O=null,D=!1;function P(e){parent.postMessage({pluginMessage:e},"*")}function je(e){let t=e.trim();return t?t.startsWith("{")||t.startsWith("[")||t.startsWith("<")?"raw":_(t)?"url":ge(t)?"code":null:null}function X(){let e=je(U.value);return U.classList.toggle("is-code",e==="code"),e?e==="code"?(F.textContent="Sync Code",F.classList.remove("hidden"),C.textContent="Load from Sync Code"):e==="url"?(F.textContent="Behance URL",F.classList.remove("hidden"),C.textContent="Fetch from URL"):(F.textContent="Capture Data",F.classList.remove("hidden"),C.textContent="Parse & Preview"):(F.classList.add("hidden"),C.textContent="Load Case Study"),e}function M(e,t,n,r){Ke.className=`banner ${e}`,Tt.textContent=t,n&&r?(te.textContent=n,te.classList.remove("hidden"),te.onclick=r):(te.classList.add("hidden"),te.onclick=null)}function oe(){Ke.classList.add("hidden")}function I(e){Mt.classList.toggle("hidden",e),Ct.classList.toggle("hidden",!e),oe()}function et(){let e=j(ce);Qe.href=Pe(e),Qe.title="Drag to your bookmarks bar",Nt.href=`${e}${$e}`}function se(){let e=Number(Te.value),t=Ue.value.trim(),n=t===""?null:Math.max(0,Number(t));return{targetWidth:Number.isFinite(e)&&e>=320?Math.round(e):1400,moduleSpacingOverride:n!==null&&Number.isFinite(n)?Math.round(n):null,sliceTallImages:Fe.checked,imageQuality:Ie.value==="standard"?"standard":"max",includeImages:Le.checked,includeGifs:Be.checked,includeVideos:Ae.checked,includeText:_e.checked,includeEmbeds:Re.checked,proxyUrl:j(ce)}}function tt(){let e=se(),t={targetWidth:e.targetWidth,moduleSpacingOverride:e.moduleSpacingOverride,sliceTallImages:e.sliceTallImages,imageQuality:e.imageQuality,includeImages:e.includeImages,includeGifs:e.includeGifs,includeVideos:e.includeVideos,includeText:e.includeText,includeEmbeds:e.includeEmbeds};P({type:"SAVE_SETTINGS",settings:t})}function Gt(e){typeof e.targetWidth=="number"&&(Te.value=String(e.targetWidth)),e.moduleSpacingOverride!==void 0&&e.moduleSpacingOverride!==null&&(Ue.value=String(e.moduleSpacingOverride)),typeof e.sliceTallImages=="boolean"&&(Fe.checked=e.sliceTallImages),(e.imageQuality==="max"||e.imageQuality==="standard")&&(Ie.value=e.imageQuality),typeof e.includeImages=="boolean"&&(Le.checked=e.includeImages),typeof e.includeGifs=="boolean"&&(Be.checked=e.includeGifs),typeof e.includeVideos=="boolean"&&(Ae.checked=e.includeVideos),typeof e.includeText=="boolean"&&(_e.checked=e.includeText),typeof e.includeEmbeds=="boolean"&&(Re.checked=e.includeEmbeds),et()}async function fe(){let e=j(ce);try{let t=new AbortController,n=setTimeout(()=>t.abort(),2500),r=await fetch(`${e}/api/health`,{signal:t.signal});if(clearTimeout(n),!r.ok)throw new Error("bad status");D=!!(await r.json()).ok}catch{D=!1}return ke.classList.toggle("online",D),vt.textContent=D?"Online":"Offline",ke.title=D?"Relay online \u2014 click to refresh":"Relay offline \u2014 click to retry",D}function Wt(e){let t=Ve(e),n=[];return t.images&&n.push(`${t.images} img`),t.gifs&&n.push(`${t.gifs} GIF`),t.videos&&n.push(`${t.videos} video`),t.grids&&n.push(`${t.grids} grid`),t.text&&n.push(`${t.text} text`),t.embeds&&n.push(`${t.embeds} embed`),n.length?n.join(" \xB7 "):`${e.modules.length} modules`}function me(e){k=e,Ut.textContent=e.title,It.textContent=`${e.author} \xB7 ${Wt(e)}`,Lt.style.backgroundColor=e.canvas.backgroundColor,Q.classList.remove("hidden"),pe.classList.add("hidden"),H.classList.add("hidden"),$.disabled=e.modules.length===0}async function nt(e){let t=ge(e);if(!t){M("error","Enter a valid 6-character Sync Code (e.g. K7X-4M9).");return}C.disabled=!0,C.textContent="Loading\u2026";try{let n=se(),r=await fetch(`${n.proxyUrl}/api/capture/${encodeURIComponent(t)}`),i=await r.json();if(!r.ok||!i.ok||!i.caseStudy){M("warning",i.message??"Sync Code not found or expired (codes last 10 min).");return}I(!1),me(i.caseStudy)}catch(n){M("error",`Could not reach relay (${n instanceof Error?n.message:String(n)}).`,"Paste JSON instead",()=>I(!0))}finally{C.disabled=!1,X()}}async function zt(e){let t=_(e);if(!t){M("error","Paste a valid Behance gallery URL or 6-character Sync Code.");return}C.disabled=!0,C.textContent="Fetching\u2026";try{let n=se();if(!await fe()){M("warning","Relay is offline. Capture with the Chrome Extension or Bookmarklet instead.","Open Manual Capture",()=>I(!0));return}let o=await(await fetch(`${n.proxyUrl}/api/fetch-project`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:t.normalizedUrl})})).json();if(!o.ok||!o.caseStudy){o.code==="CHALLENGE_REQUIRED"?M("warning","Behance asked for browser verification. Use the Chrome Extension or Bookmarklet for a 1-click Sync Code.","Bookmarklet / Paste",()=>I(!0)):M("error",o.message??"Could not fetch this case study.");return}o.caseStudy.modules.length===0&&M("warning","No modules found on direct fetch. Capture from your open browser tab instead.","Bookmarklet / Paste",()=>I(!0)),me(o.caseStudy)}catch(n){M("error",`Fetch failed: ${n instanceof Error?n.message:String(n)}`)}finally{C.disabled=!1,X()}}async function rt(){oe();let e=U.value.trim(),t=je(e);if(!t){M("error","Paste a 6-character Sync Code (e.g. K7X-4M9) or a Behance gallery URL.");return}if(t==="code"){await nt(e);return}if(t==="url"){await zt(e);return}try{let n=Me(e);me(n)}catch(n){M("error",n instanceof Error?n.message:"Could not parse pasted content.")}}async function Dt(){let e=se(),t=he(e.proxyUrl);try{await navigator.clipboard.writeText(t)}catch{let n=document.createElement("textarea");n.value=t,document.body.appendChild(n),n.select(),document.execCommand("copy"),n.remove()}Se.textContent="Copied \u2713",setTimeout(()=>{Se.textContent="Copy Script"},1800),M("success","Script copied \u2014 paste in DevTools Console on your Behance tab.")}function Vt(){oe();let e=Ye.value.trim();if(!e){M("error","Paste extracted JSON or Behance HTML first.");return}try{let t=Me(e,U.value.trim()||void 0);I(!1),me(t)}catch(t){M("error",t instanceof Error?t.message:"Failed to parse content.")}}function ue(e,t,n){let r=t>0?Math.min(100,Math.round(e/t*100)):0;Ze.textContent=n,_t.textContent=`${r}%`,Rt.style.width=`${r}%`}async function Ot(e,t){if(e.type==="video"){if(!t.includeVideos)return null;let n=[e.url,...e.fallbackUrls??[]].filter(i=>!!i),r=await Ce(n,e.posterUrl,t.proxyUrl,e.width,e.height,e.embedUrl,e.provider);return{id:e.id,type:"video",width:r.width,height:r.height,caption:e.caption,asset:r}}if(e.type==="gif"&&!t.includeGifs||e.type==="image"&&!t.includeImages)return null;try{let n=Z([e.url,...e.fallbackUrls??[]],t.imageQuality??"max"),r=await z(n,t.proxyUrl,!0),i=W(r.bytes,r.contentType,r.sourceUrl),o=await ee(r.bytes,i,r.sourceUrl,!1,e.width,e.height);return{id:e.id,type:i==="gif"?"gif":"image",width:o.kind==="sliced-image"?o.totalWidth:o.width,height:o.kind==="sliced-image"?o.totalHeight:o.height,caption:e.caption,alt:e.alt,asset:o}}catch(n){return{id:e.id,type:e.type,width:e.width,height:e.height,caption:e.caption,alt:e.alt,errorNote:n instanceof Error?n.message:String(n)}}}async function Qt(e,t){if(e.type==="image"||e.type==="gif"){if(e.type==="image"&&!t.includeImages||e.type==="gif"&&!t.includeGifs)return null;try{let n=Z([e.url,...e.fallbackUrls??[]],t.imageQuality??"max"),r=await z(n,t.proxyUrl,!0),i=W(r.bytes,r.contentType,r.sourceUrl),o=await ee(r.bytes,i,r.sourceUrl,t.sliceTallImages,e.width,e.height);return{type:i==="gif"?"gif":"image",id:e.id,order:e.order,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment,asset:o,fallbackWidth:e.width,fallbackHeight:e.height}}catch(n){return{type:e.type,id:e.id,order:e.order,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment,fallbackWidth:e.width,fallbackHeight:e.height,errorNote:n instanceof Error?n.message:String(n)}}}if(e.type==="video"){if(!t.includeVideos)return null;let n=[e.url,...e.fallbackUrls??[]].filter(i=>!!i),r=await Ce(n,e.posterUrl,t.proxyUrl,e.width,e.height,e.embedUrl,e.provider);return{type:"video",id:e.id,order:e.order,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment,asset:r}}if(e.type==="grid"){let n=[];for(let r of e.rows){let i=[];for(let o of r.items){if(ie)break;let a=await Ot(o,t);a&&i.push(a)}i.length>0&&n.push({items:i})}return n.length===0?null:{type:"grid",id:e.id,order:e.order,gutter:e.gutter,rows:n,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment}}if(e.type==="text")return t.includeText?{type:"text",id:e.id,order:e.order,blocks:e.blocks,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment}:null;if(e.type==="embed"){if(!t.includeEmbeds)return null;let n;if(e.posterUrl)try{let r=await z([e.posterUrl],t.proxyUrl,!0),i=W(r.bytes,r.contentType,r.sourceUrl),o=await ee(r.bytes,i,r.sourceUrl,!1,e.width,e.height);(o.kind==="image"||o.kind==="gif")&&(n=o.bytes)}catch{}return{type:"embed",id:e.id,order:e.order,embedUrl:e.embedUrl,provider:e.provider,width:e.width,height:e.height,posterBytes:n,caption:e.caption,fullBleed:e.fullBleed,alignment:e.alignment}}return e.type==="spacer"?{type:"spacer",id:e.id,order:e.order,height:e.height,showDivider:e.showDivider,dividerColor:e.dividerColor}:null}function Xt(){return new Promise((e,t)=>{ne=e,V=t})}function Jt(){return new Promise((e,t)=>{re=e,O=t})}async function qt(){if(!k||N)return;oe(),tt();let e=se();N=!0,ie=!1,$.disabled=!0,C.disabled=!0,Ee.disabled=!1,Q.classList.add("hidden"),H.classList.remove("hidden"),pe.classList.add("hidden"),ue(0,k.modules.length,"Creating frame\u2026");try{let t=Xt();P({type:"INIT_IMPORT",meta:{id:k.id,url:k.url,title:k.title,author:k.author,canvas:k.canvas,totalModules:k.modules.length},options:e}),await t;let n=k.modules.length;for(let r=0;r<n;r++){if(ie){P({type:"CANCEL_IMPORT"});return}let i=k.modules[r];ue(r,n,`Importing ${r+1} of ${n} \xB7 ${i.type}`);let o=await Qt(i,e);if(!o){ue(r+1,n,`Skipped ${i.type}`);continue}let a=Jt();P({type:"IMPORT_MODULE",index:r,module:o}),await a,ue(r+1,n,`Imported ${r+1} of ${n}`)}if(ie){P({type:"CANCEL_IMPORT"});return}P({type:"FINISH_IMPORT"})}catch(t){N=!1,$.disabled=!1,C.disabled=!1,H.classList.add("hidden"),Q.classList.remove("hidden"),M("error",`Import failed: ${t instanceof Error?t.message:String(t)}`)}}function Yt(e,t,n){Ft.textContent=e.replace(/^Behance\s*—\s*/i,"");let r=[];if(t.images&&r.push(`${t.images} img`),t.gifs&&r.push(`${t.gifs} GIF`),t.videos&&r.push(`${t.videos} video`),t.videoFallbacks&&r.push(`${t.videoFallbacks} poster`),t.grids&&r.push(`${t.grids} grid`),t.textBlocks&&r.push(`${t.textBlocks} text`),t.embeds&&r.push(`${t.embeds} embed`),Pt.textContent=r.length?r.join(" \xB7 "):"Imported to canvas",qe.innerHTML="",n.length>0){$t.textContent=`${n.length} note${n.length===1?"":"s"}`;for(let i of n){let o=document.createElement("li");o.textContent=i,qe.appendChild(o)}Je.classList.remove("hidden")}else Je.classList.add("hidden");pe.classList.remove("hidden")}function Kt(){k=null,U.value="",Ye.value="",X(),oe(),Q.classList.add("hidden"),H.classList.add("hidden"),pe.classList.add("hidden"),I(!1),U.focus()}window.addEventListener("message",e=>{let t=e.data?.pluginMessage;if(t){if(t.type==="SETTINGS_LOADED"){Gt(t.settings),fe();return}if(t.type==="IMPORT_READY"){ne?.(),ne=null,V=null;return}if(t.type==="MODULE_DONE"){re?.({counts:t.counts,warnings:t.warnings}),re=null,O=null;return}if(t.type==="IMPORT_COMPLETE"){N=!1,$.disabled=!1,C.disabled=!1,H.classList.add("hidden"),Yt(t.frameName,t.stats,t.warnings);return}if(t.type==="IMPORT_CANCELLED"){N=!1,$.disabled=!1,C.disabled=!1,H.classList.add("hidden"),k&&Q.classList.remove("hidden"),V?.(new Error("Cancelled")),O?.(new Error("Cancelled")),ne=null,V=null,re=null,O=null,M("warning","Import cancelled.");return}t.type==="IMPORT_ERROR"&&(N=!1,$.disabled=!1,C.disabled=!1,H.classList.add("hidden"),k&&Q.classList.remove("hidden"),V?.(new Error(t.message)),O?.(new Error(t.message)),ne=null,V=null,re=null,O=null,M("error",t.message))}});ke.addEventListener("click",()=>{fe()});U.addEventListener("input",()=>{X()});U.addEventListener("paste",()=>{setTimeout(()=>{X()==="code"&&!N&&nt(U.value)},20)});U.addEventListener("keydown",e=>{e.key==="Enter"&&rt()});C.addEventListener("click",()=>{rt()});kt.addEventListener("click",()=>I(!0));St.addEventListener("click",()=>I(!1));Se.addEventListener("click",()=>{Dt()});Et.addEventListener("click",Vt);Xe.addEventListener("click",()=>{let e=At.classList.toggle("hidden");Bt.textContent=e?"\u25B8":"\u25BE",Xe.setAttribute("aria-expanded",String(!e))});$.addEventListener("click",()=>{qt()});Ee.addEventListener("click",()=>{ie=!0,Ee.disabled=!0,Ze.textContent="Cancelling\u2026"});Ht.addEventListener("click",Kt);for(let e of[Te,Ue,Le,Be,Ae,_e,Re,Fe,Ie])e.addEventListener("change",tt);et();X();P({type:"LOAD_SETTINGS"});fe();})();
 
 </script>
   </body>

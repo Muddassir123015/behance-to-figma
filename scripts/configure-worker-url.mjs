@@ -52,13 +52,17 @@ async function main() {
     await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   }
 
-  // 3. Update extension/config.js
+  // 3. Update extension/config.js and extension/manifest.json
   const extConfigPath = path.join(rootDir, 'extension/config.js');
   await fs.writeFile(
     extConfigPath,
     `export const DEFAULT_WORKER_URL = '${origin}';\n`,
     'utf8'
   );
+  const extManifestPath = path.join(rootDir, 'extension/manifest.json');
+  const extManifest = JSON.parse(await fs.readFile(extManifestPath, 'utf8'));
+  extManifest.host_permissions = [`${origin}/*`];
+  await fs.writeFile(extManifestPath, JSON.stringify(extManifest, null, 2) + '\n', 'utf8');
 
   // 4. Update src/shared/bookmarklet.ts default URLs
   const bmPath = path.join(rootDir, 'src/shared/bookmarklet.ts');

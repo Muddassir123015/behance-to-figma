@@ -129,6 +129,10 @@ export async function fetchMediaBytes(
         const res = await fetch(attempt.target, { method: 'GET' });
         if (!res.ok) {
           errors.push(`${attempt.label} HTTP ${res.status}`);
+          // Fast-skip proxy retry on definitive 404/410 from CDN when probing higher-res tiers
+          if (attempt.label === 'direct' && (res.status === 404 || res.status === 410)) {
+            break;
+          }
           continue;
         }
         const buf = await res.arrayBuffer();
@@ -281,6 +285,8 @@ export async function prepareImageForFigma(
         canvas.height = chunkH;
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Could not initialize 2D canvas context.');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         decoded.draw(ctx, 0, srcY, origW, srcH, 0, 0, targetW, chunkH);
 
         const sliceBytes = await canvasToPngBytes(canvas);
@@ -307,6 +313,8 @@ export async function prepareImageForFigma(
     canvas.height = targetH;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Could not initialize 2D canvas context.');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     decoded.draw(ctx, 0, 0, origW, origH, 0, 0, targetW, targetH);
 
     const pngBytes = await canvasToPngBytes(canvas);

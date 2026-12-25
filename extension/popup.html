@@ -7,40 +7,50 @@
   </head>
   <body>
     <div class="popup">
-      <div class="header">
-        <div class="mark">CS</div>
-        <div>
-          <div class="title">CaseStudy Capture</div>
-          <div class="sub">Behance → Figma Companion</div>
+      <header class="header">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="12" height="5" rx="1.5" fill="white"/>
+              <rect x="2" y="9" width="5.2" height="5" rx="1.4" fill="white" fill-opacity="0.85"/>
+              <rect x="8.8" y="9" width="5.2" height="5" rx="1.4" fill="#BFDBFE"/>
+            </svg>
+          </div>
+          <span class="title">CaseStudy Capture</span>
         </div>
+      </header>
+
+      <!-- Idle / Ready State -->
+      <div id="idleView" class="view">
+        <div id="tabStatus" class="status">
+          <span class="dot"></span>
+          <span id="tabStatusText">Checking tab…</span>
+        </div>
+        <button id="captureBtn" class="btn btn-primary" disabled>Capture for Figma</button>
       </div>
 
-      <div id="tabStatus" class="status">Checking active tab…</div>
-
-      <button id="captureBtn" class="btn btn-primary" disabled>Capture Case Study</button>
-
-      <div id="resultCard" class="card hidden">
-        <div id="studyTitle" class="study-title">—</div>
-        <div id="studyMeta" class="study-meta">—</div>
+      <!-- Captured State (clean single card) -->
+      <div id="resultView" class="view hidden">
+        <div class="meta-block">
+          <div id="studyTitle" class="study-title">—</div>
+          <div id="studyMeta" class="study-meta">—</div>
+        </div>
 
         <div id="codeBox" class="code-box hidden">
-          <div class="code-label">Paste this Sync Code into Figma</div>
           <div id="syncCodeValue" class="code-value">---</div>
-          <div class="btn-row">
-            <button id="copyCodeBtn" class="btn btn-primary">Copy Sync Code</button>
-          </div>
-          <div class="hint">Expires automatically after 10 minutes.</div>
+          <div id="copyHint" class="copy-hint">Paste in Figma (Cmd+V) · expires in 10m</div>
         </div>
 
-        <button id="copyJsonBtn" class="btn btn-secondary">Copy Raw JSON (Offline Fallback)</button>
+        <div class="action-row">
+          <button id="copyCodeBtn" class="action-btn" type="button">Copy Code</button>
+          <span class="sep">·</span>
+          <button id="copyJsonBtn" class="action-btn" type="button">Copy JSON</button>
+          <span class="sep">·</span>
+          <button id="recaptureBtn" class="action-btn" type="button">Recapture</button>
+        </div>
       </div>
 
-      <div id="errorBox" class="error hidden"></div>
-
-      <details class="settings">
-        <summary>Relay URL</summary>
-        <input id="relayUrlInput" class="input" type="url" placeholder="https://your-worker.workers.dev" />
-      </details>
+      <div id="errorBox" class="error hidden" role="alert"></div>
     </div>
     <script type="module" src="popup.js"></script>
   </body>

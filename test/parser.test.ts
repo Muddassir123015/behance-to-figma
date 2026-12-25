@@ -3,8 +3,10 @@ import { describe, it } from 'node:test';
 import {
   computeGridRowLayout,
   detectBotChallenge,
+  expandHighResBehanceUrls,
   parseBehanceInput,
   parseBehanceUrl,
+  scoreBehanceVariantUrl,
   summarizeCaseStudy,
 } from '../src/shared/parser.ts';
 import {
@@ -254,6 +256,116 @@ describe('parseBehanceInput', () => {
     const parsed = parseBehanceInput(payload);
     assert.equal(parsed.canvas.backgroundColor, '#000000');
     assert.equal(parsed.modules[0].type, 'gif');
+  });
+
+  it('extracts deeply nested GraphQL/Apollo state with __ref pointers, size_1400, and components-wrapped images', () => {
+    const apolloState = {
+      'ImageModule:10': {
+        __typename: 'ImageModule',
+        id: '10',
+        type: 'image',
+        components: [
+          {
+            sizes: {
+              disp: 'https://mir-s3-cdn-cf.behance.net/project_modules/disp/hero.png',
+              size_1400: 'https://mir-s3-cdn-cf.behance.net/project_modules/1400_opt/hero.png',
+            },
+            dimensions: { width: 1400, height: 950 },
+          },
+        ],
+      },
+      ROOT_QUERY: {
+        nested: {
+          project: {
+            id: 254721609,
+            name: 'ZIXO Banking Case Study',
+            modules: [{ __ref: 'ImageModule:10' }],
+          },
+        },
+      },
+    };
+    const study = parseBehanceInput(
+      JSON.stringify(apolloState),
+      'https://www.behance.net/gallery/254721609/ZIXO-Banking'
+    );
+    assert.equal(study.title, 'ZIXO Banking Case Study');
+    assert.equal(study.modules.length, 1);
+    assert.equal(study.modules[0].type, 'image');
+    if (study.modules[0].type === 'image') {
+      assert.equal(
+        study.modules[0].url,
+        'https://mir-s3-cdn-cf.behance.net/project_modules/source/hero.png'
+      );
+      assert.ok(
+        study.modules[0].fallbackUrls?.includes(
+          'https://mir-s3-cdn-cf.behance.net/project_modules/1400_opt/hero.png'
+        )
+      );
+    }
+  });
+
+  it('extracts highest-resolution srcset and /project_modules/ images while skipping avatars in HTML fallback', () => {
+    const html = `
+      <html>
+        <head><title>ZIXO on Behance</title></head>
+        <body>
+          <img src="https://pps.services.adobe.com/api/profile/avatars/user.jpg" width="80" height="80" />
+          <img srcset="https://mir-s3-cdn-cf.behance.net/project_modules/disp/slide.png 600w, https://mir-s3-cdn-cf.behance.net/project_modules/max_1400/slide.png 1400w" width="1400" height="900" />
+        </body>
+      </html>
+    `;
+    const study = parseBehanceInput(html, 'https://www.behance.net/gallery/254721609/ZIXO');
+    assert.equal(study.modules.length, 1);
+    assert.equal(study.modules[0].type, 'image');
+    if (study.modules[0].type === 'image') {
+      assert.equal(
+        study.modules[0].url,
+        'https://mir-s3-cdn-cf.behance.net/project_modules/source/slide.png'
+      );
+      assert.ok(
+        study.modules[0].fallbackUrls?.includes(
+          'https://mir-s3-cdn-cf.behance.net/project_modules/max_1400/slide.png'
+        )
+      );
+    }
+  });
+});
+
+describe('Behance high-res URL upgrade', () => {
+  it('ranks variants accurately and expands low-res URLs to source/4K with original fallback', () => {
+    assert.ok(
+      scoreBehanceVariantUrl('https://mir-s3-cdn-cf.behance.net/project_modules/source/a.png') >
+        scoreBehanceVariantUrl('https://mir-s3-cdn-cf.behance.net/project_modules/max_3840/a.png')
+    );
+    assert.ok(
+      scoreBehanceVariantUrl('https://mir-s3-cdn-cf.behance.net/project_modules/1400/a.png') >
+        scoreBehanceVariantUrl('https://mir-s3-cdn-cf.behance.net/project_modules/1400_opt_1/a.png')
+    );
+
+    const upgraded = expandHighResBehanceUrls([
+      'https://mir-s3-cdn-cf.behance.net/project_modules/disp/abc.jpg',
+    ]);
+    assert.deepEqual(upgraded, [
+      'https://mir-s3-cdn-cf.behance.net/project_modules/source/abc.jpg',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/max_3840/abc.jpg',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/fs/abc.jpg',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/2800_opt_1/abc.jpg',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/max_1920/abc.jpg',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/1400/abc.jpg',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/disp/abc.jpg',
+    ]);
+
+    const gifUpgraded = expandHighResBehanceUrls([
+      'https://mir-s3-cdn-cf.behance.net/project_modules/disp/loop.gif',
+    ]);
+    assert.deepEqual(gifUpgraded, [
+      'https://mir-s3-cdn-cf.behance.net/project_modules/source/loop.gif',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/original/loop.gif',
+      'https://mir-s3-cdn-cf.behance.net/project_modules/disp/loop.gif',
+    ]);
+
+    const nonBehance = expandHighResBehanceUrls(['https://example.com/photo.jpg']);
+    assert.deepEqual(nonBehance, ['https://example.com/photo.jpg']);
   });
 });
 

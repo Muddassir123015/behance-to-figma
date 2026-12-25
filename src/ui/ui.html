@@ -8,180 +8,164 @@
   </head>
   <body>
     <div class="app">
+      <!-- Minimal Header -->
       <header class="header">
         <div class="brand">
-          <div class="brand-mark">CS</div>
-          <div>
-            <div class="brand-title">CaseStudy Importer</div>
-            <div class="brand-sub">for Behance · Images · GIFs · Videos</div>
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="12" height="5" rx="1.5" fill="white"/>
+              <rect x="2" y="9" width="5.2" height="5" rx="1.4" fill="white" fill-opacity="0.85"/>
+              <rect x="8.8" y="9" width="5.2" height="5" rx="1.4" fill="#BFDBFE"/>
+            </svg>
           </div>
+          <span class="brand-title">CaseStudy Importer</span>
         </div>
-        <button id="serverStatusBtn" class="server-pill" title="Click to re-check sync & media relay">
+        <button id="serverStatusBtn" class="relay-btn" title="Checking relay status…">
           <span class="status-dot"></span>
-          <span id="serverStatusText">Checking…</span>
+          <span id="serverStatusText">Online</span>
         </button>
       </header>
 
-      <nav class="tabs" role="tablist">
-        <button id="tabLink" class="tab-btn active" role="tab" aria-selected="true">Import</button>
-        <button id="tabCapture" class="tab-btn" role="tab" aria-selected="false">Extension &amp; Paste</button>
-      </nav>
-
-      <!-- Tab 1: Sync Code + URL Import -->
-      <section id="panelLink" class="panel" role="tabpanel">
-        <div class="field">
-          <label class="field-label" for="syncCodeInput">Sync Code from Companion Chrome Extension</label>
-          <div class="sync-row">
-            <input
-              id="syncCodeInput"
-              class="input sync-input"
-              type="text"
-              maxlength="7"
-              placeholder="K7X-4M9"
-              autocomplete="off"
-            />
-            <button id="loadCodeBtn" class="btn btn-primary" style="flex:0 0 auto;min-width:96px;">Load Code</button>
+      <!-- Primary Smart Input View -->
+      <main id="primaryView" class="view">
+        <div class="input-block">
+          <div class="label-row">
+            <label class="field-label" for="smartInput">Sync Code or Behance link</label>
+            <span id="modePill" class="mode-pill hidden"></span>
           </div>
-        </div>
-
-        <div class="divider-row"><span>or paste Behance link</span></div>
-
-        <div class="field">
-          <label class="field-label" for="behanceUrlInput">Behance Case Study URL</label>
           <input
-            id="behanceUrlInput"
-            class="input"
-            type="url"
-            placeholder="https://www.behance.net/gallery/123456789/Case-Study"
+            id="smartInput"
+            class="smart-input"
+            type="text"
+            placeholder="Paste K7X-4M9 or behance.net/gallery/…"
             autocomplete="off"
+            spellcheck="false"
           />
+          <button id="loadBtn" class="btn btn-primary">Load Case Study</button>
         </div>
-        <button id="fetchUrlBtn" class="btn btn-secondary">Fetch URL</button>
-        <div class="hint">
-          Direct URL fetches may be blocked by Behance browser verification. Use the 1-click Chrome Extension for guaranteed imports of images, GIFs, videos, and exact grids.
+
+        <div class="helper-row">
+          <span>Need a code?</span>
+          <a
+            class="text-link"
+            href="https://github.com/Muddassir123015/casestudy-importer-behance"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Chrome Extension</a>
+          <span class="sep">·</span>
+          <button id="openManualBtn" class="text-btn" type="button">Bookmarklet / Paste</button>
         </div>
+      </main>
+
+      <!-- Manual Capture / Bookmarklet View (hidden by default) -->
+      <section id="manualView" class="view hidden">
+        <div class="sub-header">
+          <button id="backManualBtn" class="text-btn" type="button">← Back</button>
+          <span class="sub-title">Bookmarklet or Paste</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="copyScriptBtn" class="btn btn-secondary">Copy Script</button>
+          <a id="bookmarkletLink" class="btn btn-secondary bookmarklet-link" href="#">Drag Bookmarklet</a>
+        </div>
+
+        <textarea
+          id="pasteInput"
+          class="textarea"
+          placeholder="Or paste capture JSON / Behance HTML here…"
+        ></textarea>
+        <button id="parsePasteBtn" class="btn btn-primary">Parse &amp; Preview</button>
       </section>
 
-      <!-- Tab 2: Companion Extension, Bookmarklet & Paste -->
-      <section id="panelCapture" class="panel hidden" role="tabpanel">
-        <div class="capture-step">
-          <div class="step-title">
-            <span class="step-num">1</span>
-            <span>Recommended: 1-Click Chrome Extension</span>
-          </div>
-          <div class="hint">
-            Open your Behance case study in Chrome, click the <strong>CaseStudy Capture</strong> extension icon, and paste the 6-character Sync Code into the <strong>Import</strong> tab.
-          </div>
-        </div>
-
-        <div class="capture-step">
-          <div class="step-title">
-            <span class="step-num">2</span>
-            <span>Or use Bookmarklet / Console Script</span>
-          </div>
-          <div class="btn-row">
-            <button id="copyScriptBtn" class="btn btn-secondary">Copy Console Script</button>
-            <a id="bookmarkletLink" class="btn btn-secondary bookmarklet-link" href="#">Drag Bookmarklet</a>
-          </div>
-          <div class="hint">
-            Drag to your bookmarks bar or paste into DevTools Console on the Behance page to get a Sync Code or copy JSON automatically.
-          </div>
-        </div>
-
-        <div class="capture-step">
-          <div class="step-title">
-            <span class="step-num">3</span>
-            <span>Or paste JSON / HTML directly</span>
-          </div>
-          <textarea
-            id="pasteInput"
-            class="textarea"
-            placeholder='Paste extracted behance-to-figma-v1 JSON, #beconfig-store_state JSON, or full page HTML here…'
-          ></textarea>
-          <button id="parsePasteBtn" class="btn btn-primary">Parse &amp; Preview</button>
-        </div>
-      </section>
-
-      <!-- Status Banner -->
-      <div id="statusBanner" class="banner hidden">
+      <!-- Transient Inline Status Banner -->
+      <div id="statusBanner" class="banner hidden" role="status">
         <span id="statusBannerText"></span>
-        <button id="bannerActionBtn" class="btn btn-secondary hidden" style="align-self:flex-start;padding:5px 9px;font-size:11px;"></button>
+        <button id="bannerActionBtn" class="text-btn banner-action hidden" type="button"></button>
       </div>
 
-      <!-- Case Study Preview & Options -->
+      <!-- Loaded Case Study Preview -->
       <section id="previewCard" class="card hidden">
-        <div class="study-header">
-          <div style="min-width:0;">
+        <div class="preview-top">
+          <div class="preview-info">
             <div id="studyTitle" class="study-title">—</div>
-            <div id="studyAuthor" class="study-author">—</div>
+            <div id="studyMeta" class="study-meta">—</div>
           </div>
-          <div class="canvas-swatch" title="Detected canvas background color">
-            <span id="swatchBox" class="swatch-box"></span>
-            <span id="swatchText">#FFFFFF</span>
+          <div class="swatch" title="Detected canvas background">
+            <span id="swatchBox" class="swatch-dot"></span>
           </div>
         </div>
 
-        <div id="studyBadges" class="badges"></div>
-
-        <button id="optionsToggleBtn" class="options-toggle" type="button">
-          <span>Import Options</span>
-          <span id="optionsChevron">▸</span>
+        <button id="optionsToggleBtn" class="options-toggle" type="button" aria-expanded="false">
+          <span>Options</span>
+          <span id="optionsChevron" class="chevron">▸</span>
         </button>
 
-        <div id="optionsBody" class="options-grid hidden">
-          <div class="inline-fields">
+        <div id="optionsBody" class="options-body hidden">
+          <div class="opt-row-2">
             <label class="field">
-              <span class="field-label">Canvas Width (px)</span>
-              <input id="optWidth" class="input" type="number" min="320" max="4000" step="20" value="1400" />
+              <span class="mini-label">Width (px)</span>
+              <input id="optWidth" class="input-sm" type="number" min="320" max="4000" step="20" value="1400" />
             </label>
             <label class="field">
-              <span class="field-label">Module Gap (px, auto if empty)</span>
-              <input id="optSpacing" class="input" type="number" min="0" max="400" step="2" placeholder="Auto" />
+              <span class="mini-label">Gap (px)</span>
+              <input id="optSpacing" class="input-sm" type="number" min="0" max="400" step="2" placeholder="Auto" />
             </label>
-          </div>
-
-          <div class="checks">
-            <label class="check"><input id="optImages" type="checkbox" checked /> Images</label>
-            <label class="check"><input id="optGifs" type="checkbox" checked /> Animated GIFs</label>
-            <label class="check"><input id="optVideos" type="checkbox" checked /> Videos (MP4/WebM)</label>
-            <label class="check"><input id="optText" type="checkbox" checked /> Text Blocks</label>
-            <label class="check"><input id="optEmbeds" type="checkbox" checked /> Embeds</label>
-            <label class="check"><input id="optSlice" type="checkbox" checked /> Slice &gt;4096px</label>
           </div>
 
           <label class="field">
-            <span class="field-label">Sync &amp; Media Relay URL</span>
-            <input id="optProxyUrl" class="input" type="url" value="https://casestudy-importer-behance.muddassir123015.workers.dev" />
+            <span class="mini-label">Image Quality</span>
+            <select id="optQuality" class="input-sm">
+              <option value="max" selected>Original / 4K (Sharpest)</option>
+              <option value="standard">Standard (1400px, Faster)</option>
+            </select>
           </label>
+
+          <div class="chip-grid">
+            <label class="chip"><input id="optImages" type="checkbox" checked /><span>Images</span></label>
+            <label class="chip"><input id="optGifs" type="checkbox" checked /><span>GIFs</span></label>
+            <label class="chip"><input id="optVideos" type="checkbox" checked /><span>Videos</span></label>
+            <label class="chip"><input id="optText" type="checkbox" checked /><span>Text</span></label>
+            <label class="chip"><input id="optEmbeds" type="checkbox" checked /><span>Embeds</span></label>
+            <label class="chip"><input id="optSlice" type="checkbox" checked /><span>Slice &gt;4k</span></label>
+          </div>
         </div>
 
         <button id="importBtn" class="btn btn-primary">Import to Figma</button>
       </section>
 
-      <!-- Progress -->
+      <!-- Minimal Progress View -->
       <section id="progressCard" class="progress-card hidden">
         <div class="progress-top">
-          <span id="progressLabel">Preparing import…</span>
+          <span id="progressLabel">Preparing…</span>
           <span id="progressPct">0%</span>
         </div>
-        <div class="progress-bar">
+        <div class="progress-track">
           <div id="progressFill" class="progress-fill"></div>
         </div>
-        <button id="cancelImportBtn" class="btn btn-secondary" style="align-self:flex-end;padding:5px 10px;font-size:11px;">Cancel</button>
+        <button id="cancelImportBtn" class="text-btn cancel-btn" type="button">Cancel</button>
       </section>
 
-      <!-- Final Report -->
-      <section id="reportCard" class="banner success hidden">
-        <strong id="reportTitle">Import complete</strong>
-        <span id="reportSummary"></span>
-        <ul id="reportWarnings" class="warnings-list hidden"></ul>
+      <!-- Minimal Completion Card -->
+      <section id="reportCard" class="report-card hidden">
+        <div class="report-head">
+          <span class="check-badge" aria-hidden="true">✓</span>
+          <div class="preview-info">
+            <div id="reportTitle" class="study-title">Imported to Figma</div>
+            <div id="reportSummary" class="study-meta">—</div>
+          </div>
+        </div>
+        <details id="reportWarnWrap" class="warnings-wrap hidden">
+          <summary id="reportWarnCount">Notes</summary>
+          <ul id="reportWarnings" class="warnings-list"></ul>
+        </details>
+        <button id="resetBtn" class="btn btn-secondary" type="button">Import Another</button>
       </section>
 
+      <!-- Calm 1-Line Footer -->
       <footer class="footer">
-        Native video fills require a paid Figma team · Starter plans get poster frames.
-        <br />
-        <a id="privacyLink" class="footer-link" href="https://casestudy-importer-behance.muddassir123015.workers.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
-        · Captures auto-delete after 10 min.
+        <a id="privacyLink" class="footer-link" href="https://casestudy-importer-behance.muddassir123015.workers.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+        <span class="sep">·</span>
+        <a class="footer-link" href="https://github.com/Muddassir123015/casestudy-importer-behance" target="_blank" rel="noopener noreferrer">Extension &amp; Source</a>
       </footer>
     </div>
     <!-- INLINE_JS -->

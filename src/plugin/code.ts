@@ -15,8 +15,8 @@ import type {
 const SETTINGS_KEY = 'behance_to_figma_settings_v1';
 
 figma.showUI(__html__, {
-  width: 420,
-  height: 640,
+  width: 380,
+  height: 540,
   themeColors: true,
 });
 

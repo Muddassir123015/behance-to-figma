@@ -1,16 +1,19 @@
 import { DEFAULT_WORKER_URL } from './config.js';
 
+const idleView = document.getElementById('idleView');
 const tabStatus = document.getElementById('tabStatus');
+const tabStatusText = document.getElementById('tabStatusText');
 const captureBtn = document.getElementById('captureBtn');
-const resultCard = document.getElementById('resultCard');
+const resultView = document.getElementById('resultView');
 const studyTitle = document.getElementById('studyTitle');
 const studyMeta = document.getElementById('studyMeta');
 const codeBox = document.getElementById('codeBox');
 const syncCodeValue = document.getElementById('syncCodeValue');
+const copyHint = document.getElementById('copyHint');
 const copyCodeBtn = document.getElementById('copyCodeBtn');
 const copyJsonBtn = document.getElementById('copyJsonBtn');
+const recaptureBtn = document.getElementById('recaptureBtn');
 const errorBox = document.getElementById('errorBox');
-const relayUrlInput = document.getElementById('relayUrlInput');
 
 let activeTabId = null;
 let capturedJson = '';
@@ -36,8 +39,7 @@ function countAssets(study) {
     else if (m.type === 'video') videos++;
     else if (m.type === 'media_collection' || m.type === 'grid') {
       grids++;
-      const comps = m.components || [];
-      for (const c of comps) {
+      for (const c of m.components || []) {
         if (c.type === 'gif') gifs++;
         else if (c.type === 'video') videos++;
         else images++;
@@ -59,50 +61,48 @@ function countAssets(study) {
   return parts.length ? parts.join(' · ') : `${(study.modules || []).length} modules`;
 }
 
-async function init() {
-  const stored = await chrome.storage.local.get(['relayUrl']);
-  relayUrlInput.value = stored.relayUrl || DEFAULT_WORKER_URL;
-
-  relayUrlInput.addEventListener('change', async () => {
-    const clean = relayUrlInput.value.trim().replace(/\/+$/, '') || DEFAULT_WORKER_URL;
-    relayUrlInput.value = clean;
-    await chrome.storage.local.set({ relayUrl: clean });
-  });
-
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab && tab.id && typeof tab.url === 'string' && /behance\.net\/gallery\/\d+/i.test(tab.url)) {
-    activeTabId = tab.id;
-    tabStatus.textContent = 'Behance case study detected. Ready to capture!';
-    tabStatus.classList.add('ready');
-    captureBtn.disabled = false;
-  } else {
-    tabStatus.textContent = 'Open a Behance gallery page (behance.net/gallery/...) to capture.';
-    captureBtn.disabled = true;
-  }
-}
-
-captureBtn.addEventListener('click', async () => {
+async function runCapture() {
   if (!activeTabId) return;
   clearError();
   captureBtn.disabled = true;
   captureBtn.textContent = 'Capturing…';
 
   try {
-    const results = await chrome.scripting.executeScript({
-      target: { tabId: activeTabId },
-      files: ['extractor.js'],
-    });
+    let results;
+    try {
+      results = await chrome.scripting.executeScript({
+        target: { tabId: activeTabId },
+        files: ['extractor.js'],
+        world: 'MAIN',
+      });
+    } catch (_) {
+      results = await chrome.scripting.executeScript({
+        target: { tabId: activeTabId },
+        files: ['extractor.js'],
+      });
+    }
+
     const study = results && results[0] && results[0].result;
     if (!study || !Array.isArray(study.modules)) {
-      throw new Error('Could not extract case study modules from this tab.');
+      throw new Error('Could not read case study from this tab.');
+    }
+
+    if (study.modules.length === 0) {
+      const dbg = study._debug
+        ? ` (${study._debug.projectModuleImgs}/${study._debug.totalImgsOnPage} imgs)`
+        : '';
+      throw new Error(
+        `No media found${dbg}. Scroll briefly on Behance to load images, then retry.`
+      );
     }
 
     capturedJson = JSON.stringify(study);
     studyTitle.textContent = study.title || 'Behance Case Study';
-    studyMeta.textContent = `${study.modules.length} modules · ${countAssets(study)}`;
-    resultCard.classList.remove('hidden');
+    studyMeta.textContent = countAssets(study);
+    idleView.classList.add('hidden');
+    resultView.classList.remove('hidden');
 
-    const relayBase = (relayUrlInput.value.trim() || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+    const relayBase = DEFAULT_WORKER_URL.replace(/\/+$/, '');
     try {
       const res = await fetch(`${relayBase}/api/capture`, {
         method: 'POST',
@@ -111,41 +111,81 @@ captureBtn.addEventListener('click', async () => {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        throw new Error(data.message || `Relay HTTP ${res.status}`);
+        throw new Error(data.message || `HTTP ${res.status}`);
       }
       lastSyncCode = data.formattedCode || data.code;
       syncCodeValue.textContent = lastSyncCode;
       codeBox.classList.remove('hidden');
+      copyCodeBtn.classList.remove('hidden');
+
+      // Auto-copy Sync Code so user can immediately paste in Figma!
+      try {
+        await navigator.clipboard.writeText(lastSyncCode);
+        copyHint.textContent = '✓ Copied — paste in Figma (Cmd+V)';
+        copyHint.classList.add('copied');
+      } catch (_) {
+        copyHint.textContent = 'Click Copy Code, then paste in Figma';
+        copyHint.classList.remove('copied');
+      }
     } catch (relayErr) {
       codeBox.classList.add('hidden');
+      copyCodeBtn.classList.add('hidden');
       showError(
-        `Relay unavailable (${relayErr instanceof Error ? relayErr.message : String(relayErr)}). Use "Copy Raw JSON" below and paste it into Figma.`
+        `Relay unreachable (${relayErr instanceof Error ? relayErr.message : String(relayErr)}). Click "Copy JSON" and paste in Figma.`
       );
     }
   } catch (err) {
+    idleView.classList.remove('hidden');
+    resultView.classList.add('hidden');
     showError(err instanceof Error ? err.message : String(err));
   } finally {
     captureBtn.disabled = false;
-    captureBtn.textContent = 'Capture Case Study';
+    captureBtn.textContent = 'Capture for Figma';
   }
+}
+
+async function init() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab && tab.id && typeof tab.url === 'string' && /behance\.net\/gallery\/\d+/i.test(tab.url)) {
+    activeTabId = tab.id;
+    tabStatusText.textContent = 'Ready on Behance';
+    tabStatus.classList.add('ready');
+    captureBtn.disabled = false;
+  } else {
+    tabStatusText.textContent = 'Open a Behance case study tab';
+    captureBtn.disabled = true;
+  }
+}
+
+captureBtn.addEventListener('click', () => {
+  void runCapture();
+});
+
+recaptureBtn.addEventListener('click', () => {
+  idleView.classList.remove('hidden');
+  resultView.classList.add('hidden');
+  clearError();
+  void runCapture();
 });
 
 copyCodeBtn.addEventListener('click', async () => {
   if (!lastSyncCode) return;
   await navigator.clipboard.writeText(lastSyncCode);
-  copyCodeBtn.textContent = 'Copied!';
+  copyHint.textContent = '✓ Copied — paste in Figma (Cmd+V)';
+  copyHint.classList.add('copied');
+  copyCodeBtn.textContent = 'Copied ✓';
   setTimeout(() => {
-    copyCodeBtn.textContent = 'Copy Sync Code';
-  }, 1600);
+    copyCodeBtn.textContent = 'Copy Code';
+  }, 1500);
 });
 
 copyJsonBtn.addEventListener('click', async () => {
   if (!capturedJson) return;
   await navigator.clipboard.writeText(capturedJson);
-  copyJsonBtn.textContent = 'JSON Copied!';
+  copyJsonBtn.textContent = 'Copied ✓';
   setTimeout(() => {
-    copyJsonBtn.textContent = 'Copy Raw JSON (Offline Fallback)';
-  }, 1600);
+    copyJsonBtn.textContent = 'Copy JSON';
+  }, 1500);
 });
 
 void init();

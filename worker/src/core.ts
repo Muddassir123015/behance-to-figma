@@ -12,18 +12,16 @@ export interface CaptureRelayClient {
 
 const SYNC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CAPTURE_TTL_MS = 10 * 60 * 1000; // 10 minutes
-const MAX_CAPTURE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_CAPTURE_BYTES = 1536 * 1024; // 1.5 MB
+const MAX_CAPTURE_MODULES = 250;
 const MAX_MEDIA_BYTES = 100 * 1024 * 1024; // 100 MB (Figma video limit)
 
+// Strict CDN allowlist — Behance, Adobe, and Vimeo video assets only
 const ALLOWED_MEDIA_HOST_SUFFIXES = [
   'behance.net',
   'adobe.com',
   'adobe.io',
   'vimeocdn.com',
-  'akamaized.net',
-  'cloudfront.net',
-  'ytimg.com',
-  'twimg.com',
 ];
 
 const DEFAULT_USER_AGENT =
@@ -46,15 +44,38 @@ function withCors(headers?: Record<string, string>): Headers {
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: withCors({ 'Content-Type': 'application/json; charset=utf-8' }),
+    headers: withCors({
+      'Content-Type': 'application/json; charset=utf-8',
+      'X-Content-Type-Options': 'nosniff',
+    }),
   });
 }
 
 function htmlResponse(html: string, status = 200): Response {
   return new Response(html, {
     status,
-    headers: withCors({ 'Content-Type': 'text/html; charset=utf-8' }),
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
+    },
   });
+}
+
+export function isAllowedClientOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return true; // Non-browser clients (health checks, server tests)
+  const lower = origin.trim().toLowerCase();
+  if (lower === 'null') return true; // Figma plugin sandboxed iframe
+  if (lower.startsWith('chrome-extension://') || lower.startsWith('moz-extension://')) {
+    return true;
+  }
+  if (lower === 'https://www.behance.net' || lower === 'https://behance.net') {
+    return true; // Optional bookmarklet running directly on Behance
+  }
+  return false;
 }
 
 function isIpv4Literal(host: string): boolean {
@@ -94,6 +115,17 @@ export function isAllowedWorkerMediaUrl(rawUrl: string): URL | null {
   return allowed ? parsed : null;
 }
 
+function isAllowedMediaContentType(contentType: string): boolean {
+  const base = contentType.split(';')[0].trim().toLowerCase();
+  if (!base) return false;
+  if (base === 'image/svg+xml') return false; // Disallow active SVG scripts
+  return (
+    base.startsWith('image/') ||
+    base.startsWith('video/') ||
+    base === 'application/octet-stream'
+  );
+}
+
 export function generateSyncCode(): string {
   const bytes = new Uint8Array(6);
   crypto.getRandomValues(bytes);
@@ -110,29 +142,19 @@ export function renderLandingHtml(): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>${PLUGIN_NAME} — Relay</title>
+  <title>${PLUGIN_NAME}</title>
   <style>
-    body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;max-width:680px;margin:60px auto;padding:0 24px;color:#e5e7eb;background:#0f1117}
-    h1{font-size:28px;margin:0 0 8px;color:#fff}
-    p{color:#9ca3af}
-    .card{background:#181b24;border:1px solid #2a2f3e;border-radius:12px;padding:20px;margin-top:20px}
-    code{background:#232838;padding:2px 6px;border-radius:5px;color:#93c5fd;font-size:13px}
-    a{color:#60a5fa}
+    body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;max-width:560px;margin:80px auto;padding:0 24px;color:#e5e7eb;background:#0f1117}
+    h1{font-size:24px;margin:0 0 8px;color:#fff}
+    p{color:#9ca3af;margin:0 0 18px}
+    a{color:#60a5fa;text-decoration:none}
+    a:hover{text-decoration:underline}
   </style>
 </head>
 <body>
   <h1>${PLUGIN_NAME}</h1>
-  <p>Zero-cost Cloudflare Workers relay for ephemeral 10-minute case study sync codes and SSRF-restricted CDN media streaming.</p>
-  <div class="card">
-    <p><strong>Endpoints:</strong></p>
-    <ul>
-      <li><code>GET /api/health</code> — Relay status</li>
-      <li><code>POST /api/capture</code> — Store capture temporarily (auto-deleted after 10 minutes)</li>
-      <li><code>GET /api/capture/:code</code> — Retrieve capture by 6-character Sync Code</li>
-      <li><code>GET /api/media?url=...</code> — Stream HTTPS media from allowlisted Behance/Adobe CDNs</li>
-      <li><code>GET /privacy</code> — <a href="/privacy">Privacy Policy</a></li>
-    </ul>
-  </div>
+  <p>Relay service for the Figma Community plugin and companion Chrome Extension.</p>
+  <p><a href="/privacy">Privacy Policy</a></p>
 </body>
 </html>`;
 }
@@ -151,6 +173,7 @@ export function renderPrivacyPolicyHtml(): string {
     p,li{color:#b0b7c3}
     .meta{font-size:13px;color:#6b7280;margin-bottom:24px}
     .card{background:#181b24;border:1px solid #2a2f3e;border-radius:12px;padding:18px 20px;margin-top:16px}
+    code{background:#232838;padding:1px 5px;border-radius:4px;color:#93c5fd;font-size:13px}
   </style>
 </head>
 <body>
@@ -158,21 +181,21 @@ export function renderPrivacyPolicyHtml(): string {
   <div class="meta">${PLUGIN_NAME} &amp; Companion Chrome Extension · Effective December 2026</div>
 
   <div class="card">
-    <strong>Summary:</strong> We do not require accounts, do not collect cookies or passwords, do not sell or share personal data, and do not use analytics or tracking scripts.
+    <strong>Summary:</strong> No accounts, no cookies or passwords, no tracking, no analytics, and no personal data collected or sold.
   </div>
 
   <h2>1. Ephemeral Sync Captures</h2>
-  <p>When you click <em>Capture Case Study</em> in the companion Chrome Extension or run the optional bookmarklet, only the structured layout metadata and public media URLs of the active Behance page you triggered are sent to this relay to generate a 6-character Sync Code.</p>
+  <p>When you click <em>Capture for Figma</em> in the companion Chrome Extension or run the optional bookmarklet, only the structured layout metadata and public media URLs of the active Behance page you triggered are sent to this relay to generate a 6-character Sync Code.</p>
   <p>Each capture is stored in an isolated SQLite Durable Object and is <strong>automatically and permanently deleted after 10 minutes</strong> via a scheduled expiration alarm.</p>
 
-  <h2>2. Media Streaming Proxy</h2>
-  <p>When the Figma plugin cannot fetch a public media file directly due to browser CORS headers, the Worker streams the file directly from allowlisted HTTPS CDNs (<code>behance.net</code>, <code>adobe.com</code>, <code>adobe.io</code>, <code>vimeocdn.com</code>, <code>akamaized.net</code>, <code>cloudfront.net</code>) straight to your Figma client. Media bytes are <strong>never saved or cached</strong> by this service.</p>
+  <h2>2. Restricted Media Streaming Proxy</h2>
+  <p>When the Figma plugin cannot fetch a public media file directly due to browser CORS headers, the Worker streams raster images and videos directly from allowlisted HTTPS CDNs (<code>behance.net</code>, <code>adobe.com</code>, <code>adobe.io</code>, <code>vimeocdn.com</code>) straight to your Figma client. Media bytes are <strong>never saved or cached</strong> by this service.</p>
 
   <h2>3. No Credentials or Tracking</h2>
   <p>The plugin and Chrome Extension never ask for, read, or transmit your Behance, Adobe, or Figma credentials or session cookies.</p>
 
   <h2>4. Operational Logs</h2>
-  <p>Basic technical request logs (HTTP path, status code, error reason) may be retained temporarily by Cloudflare Workers Observability strictly for debugging and reliability. No request bodies, sync payloads, or personal identifiers are logged.</p>
+  <p>Basic technical request metadata (HTTP path, status code, error category) may be retained temporarily by Cloudflare Workers Observability strictly for debugging and reliability. No request bodies, sync payloads, or personal identifiers are logged.</p>
 
   <h2>5. Responsible Use</h2>
   <p>Users are responsible for respecting creators' copyrights and platform Terms of Service. Only import case studies you own or have permission to reference.</p>
@@ -189,6 +212,9 @@ export async function handleWorkerFetch(
   const path = url.pathname;
 
   if (request.method === 'OPTIONS') {
+    if (!isAllowedClientOrigin(request)) {
+      return jsonResponse({ ok: false, code: 'FORBIDDEN_ORIGIN', message: 'Origin not allowed.' }, 403);
+    }
     return new Response(null, { status: 204, headers: withCors() });
   }
 
@@ -209,12 +235,17 @@ export async function handleWorkerFetch(
       });
     }
 
+    // Enforce client origin allowlist on all API endpoints
+    if (!isAllowedClientOrigin(request)) {
+      return jsonResponse({ ok: false, code: 'FORBIDDEN_ORIGIN', message: 'Origin not allowed.' }, 403);
+    }
+
     // Store ephemeral capture & issue 6-character Sync Code
     if (request.method === 'POST' && path === '/api/capture') {
       const declaredLength = Number(request.headers.get('content-length') ?? 0);
       if (Number.isFinite(declaredLength) && declaredLength > MAX_CAPTURE_BYTES) {
         return jsonResponse(
-          { ok: false, code: 'PAYLOAD_TOO_LARGE', message: 'Capture payload exceeds 5 MB limit.' },
+          { ok: false, code: 'PAYLOAD_TOO_LARGE', message: 'Capture payload exceeds 1.5 MB limit.' },
           413
         );
       }
@@ -222,12 +253,33 @@ export async function handleWorkerFetch(
       const rawText = await request.text();
       if (rawText.length > MAX_CAPTURE_BYTES) {
         return jsonResponse(
-          { ok: false, code: 'PAYLOAD_TOO_LARGE', message: 'Capture payload exceeds 5 MB limit.' },
+          { ok: false, code: 'PAYLOAD_TOO_LARGE', message: 'Capture payload exceeds 1.5 MB limit.' },
           413
         );
       }
 
       const caseStudy = parseBehanceInput(rawText);
+      if (!parseBehanceUrl(caseStudy.url)) {
+        return jsonResponse(
+          {
+            ok: false,
+            code: 'INVALID_SOURCE_URL',
+            message: 'Capture must originate from a valid Behance gallery URL.',
+          },
+          400
+        );
+      }
+      if (caseStudy.modules.length > MAX_CAPTURE_MODULES) {
+        return jsonResponse(
+          {
+            ok: false,
+            code: 'TOO_MANY_MODULES',
+            message: `Capture exceeds ${MAX_CAPTURE_MODULES} modules limit.`,
+          },
+          413
+        );
+      }
+
       const code = generateSyncCode();
       await relay.save(code, JSON.stringify(caseStudy), CAPTURE_TTL_MS);
 
@@ -335,7 +387,7 @@ export async function handleWorkerFetch(
       return jsonResponse({ ok: true, caseStudy });
     }
 
-    // Zero-buffering streaming media proxy with strict SSRF allowlist
+    // Zero-buffering streaming media proxy with strict SSRF & MIME allowlist
     if (request.method === 'GET' && path === '/api/media') {
       const targetRaw = url.searchParams.get('url');
       if (!targetRaw) {
@@ -371,6 +423,18 @@ export async function handleWorkerFetch(
         );
       }
 
+      const contentType = upstream.headers.get('content-type') ?? 'application/octet-stream';
+      if (!isAllowedMediaContentType(contentType)) {
+        return jsonResponse(
+          {
+            ok: false,
+            code: 'UNSUPPORTED_MEDIA_TYPE',
+            message: 'Only raster image and video media are allowed.',
+          },
+          415
+        );
+      }
+
       const declaredLength = Number(upstream.headers.get('content-length') ?? 0);
       if (Number.isFinite(declaredLength) && declaredLength > MAX_MEDIA_BYTES) {
         return jsonResponse(
@@ -380,8 +444,11 @@ export async function handleWorkerFetch(
       }
 
       const responseHeaders = withCors({
-        'Content-Type': upstream.headers.get('content-type') ?? 'application/octet-stream',
+        'Content-Type': contentType,
         'Cache-Control': 'private, max-age=300',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': 'sandbox',
+        'Content-Disposition': 'inline',
         'X-Source-Url': targetUrl.toString(),
       });
       if (upstream.headers.get('content-length')) {

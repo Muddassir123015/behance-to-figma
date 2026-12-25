@@ -138,10 +138,13 @@ export interface NormalizedCaseStudy {
   capturedAt?: string;
 }
 
+export type ImageQuality = 'max' | 'standard';
+
 export interface ImportOptions {
   targetWidth: number;
   moduleSpacingOverride: number | null;
   sliceTallImages: boolean;
+  imageQuality?: ImageQuality;
   includeImages: boolean;
   includeGifs: boolean;
   includeVideos: boolean;
@@ -313,6 +316,7 @@ export interface StoredSettings {
   targetWidth?: number;
   moduleSpacingOverride?: number | null;
   sliceTallImages?: boolean;
+  imageQuality?: ImageQuality;
   includeImages?: boolean;
   includeGifs?: boolean;
   includeVideos?: boolean;

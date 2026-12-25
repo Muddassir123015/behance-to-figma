@@ -170,6 +170,61 @@ function isVideoUrl(url: string): boolean {
   return /\.(?:mp4|webm|mov|m4v)(?:[?#]|$)/i.test(url);
 }
 
+const BEHANCE_MODULE_URL_RE = /^(https?:\/\/[^/]+\/project_modules\/)([^/]+)(\/[^?#]+)([?#].*)?$/i;
+
+export function scoreBehanceVariantUrl(url: string): number {
+  const m = url.match(BEHANCE_MODULE_URL_RE);
+  if (!m) return 0;
+  const variant = m[2].toLowerCase();
+  let score = 1000;
+  if (variant === 'source') score = 5000;
+  else if (variant === 'original') score = 4900;
+  else if (variant.startsWith('max_3840') || variant.startsWith('3840')) score = 3840;
+  else if (variant === 'fs' || variant.startsWith('fs_')) score = 3000;
+  else if (variant.includes('2800')) score = 2800;
+  else if (variant.includes('1920')) score = 1920;
+  else if (variant.includes('1400')) score = 1400;
+  else if (variant.includes('1200')) score = 1200;
+  else if (variant.startsWith('disp')) score = 800;
+  else if (variant.includes('808') || variant.includes('804') || variant.includes('800')) score = 808;
+  else if (variant.includes('632')) score = 632;
+  else if (variant.includes('600')) score = 600;
+  else if (variant.includes('404')) score = 404;
+
+  if (variant.includes('webp') || variant.includes('_opt')) {
+    score -= 50;
+  }
+  return score;
+}
+
+export function expandHighResBehanceUrls(
+  urls: string[],
+  quality: 'max' | 'standard' = 'max'
+): string[] {
+  const cleaned = dedupeUrls(urls);
+  if (cleaned.length === 0) return [];
+
+  const nonGifTiers =
+    quality === 'standard'
+      ? ['1400', '1400_opt_1', 'max_1200']
+      : ['source', 'max_3840', 'fs', '2800_opt_1', 'max_1920', '1400'];
+
+  const gifTiers = ['source', 'original'];
+  const upgraded: string[] = [];
+
+  for (const url of cleaned) {
+    const m = url.match(BEHANCE_MODULE_URL_RE);
+    if (!m) continue;
+    const [, prefix, , rest, query = ''] = m;
+    const tiers = isGifUrl(url) ? gifTiers : nonGifTiers;
+    for (const tier of tiers) {
+      upgraded.push(`${prefix}${tier}${rest}${query}`);
+    }
+  }
+
+  return dedupeUrls([...upgraded, ...cleaned]);
+}
+
 function dedupeUrls(urls: Array<string | undefined>): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
@@ -212,31 +267,50 @@ export function selectBestImageUrl(moduleObj: Record<string, unknown>): {
   width: number;
   height: number;
 } | null {
-  const sizesObj = isRecord(moduleObj.sizes)
-    ? moduleObj.sizes
-    : isRecord(moduleObj.image) && isRecord(moduleObj.image.sizes)
-      ? moduleObj.image.sizes
+  let effectiveObj = moduleObj;
+  let sizesObj = isRecord(effectiveObj.sizes)
+    ? effectiveObj.sizes
+    : isRecord(effectiveObj.image) && isRecord(effectiveObj.image.sizes)
+      ? effectiveObj.image.sizes
       : undefined;
+
+  // Handle modern Behance image modules where the image payload sits inside components[0]
+  if (
+    !sizesObj &&
+    !asString(effectiveObj.src) &&
+    !asString(effectiveObj.original) &&
+    Array.isArray(effectiveObj.components) &&
+    effectiveObj.components.length === 1 &&
+    isRecord(effectiveObj.components[0])
+  ) {
+    effectiveObj = effectiveObj.components[0];
+    sizesObj = isRecord(effectiveObj.sizes)
+      ? effectiveObj.sizes
+      : isRecord(effectiveObj.image) && isRecord(effectiveObj.image.sizes)
+        ? effectiveObj.image.sizes
+        : undefined;
+  }
 
   const sizeEntries: Array<{ key: string; url: string }> = [];
   if (sizesObj) {
     for (const [k, v] of Object.entries(sizesObj)) {
-      const url = normalizeUrl(asString(v));
+      const raw = asString(v) ?? (isRecord(v) ? asString(v.url) : undefined);
+      const url = normalizeUrl(raw);
       if (url) sizeEntries.push({ key: k.toLowerCase(), url });
     }
   }
 
   const directCandidates = [
-    asString(moduleObj.src),
-    asString(moduleObj.original),
-    asString(moduleObj.url),
-    asString(moduleObj.source),
-    isRecord(moduleObj.image) ? asString(moduleObj.image.src) : undefined,
-    isRecord(moduleObj.image) ? asString(moduleObj.image.url) : undefined,
+    asString(effectiveObj.src),
+    asString(effectiveObj.original),
+    asString(effectiveObj.url),
+    asString(effectiveObj.source),
+    isRecord(effectiveObj.image) ? asString(effectiveObj.image.src) : undefined,
+    isRecord(effectiveObj.image) ? asString(effectiveObj.image.url) : undefined,
   ];
 
   // Parse srcset if present
-  const srcset = asString(moduleObj.srcset);
+  const srcset = asString(effectiveObj.srcset);
   if (srcset) {
     const parsedSrcset = srcset
       .split(',')
@@ -259,7 +333,7 @@ export function selectBestImageUrl(moduleObj: Record<string, unknown>): {
   const allUrls = dedupeUrls([...sizeEntries.map((e) => e.url), ...directCandidates]);
   if (allUrls.length === 0) return null;
 
-  const isGif = detectIsGif(moduleObj, allUrls);
+  const isGif = detectIsGif(effectiveObj, allUrls);
 
   const priorityKeys = [
     'original',
@@ -268,8 +342,13 @@ export function selectBestImageUrl(moduleObj: Record<string, unknown>): {
     'max_2800',
     'max_1920',
     'hd',
+    'size_1400',
     'max_1400',
+    '1400_opt',
+    '1400_opt_1',
     '1400',
+    'max_1400_opt',
+    'max_1200_webp',
     'max_1200',
     '1200',
     'disp',
@@ -293,29 +372,30 @@ export function selectBestImageUrl(moduleObj: Record<string, unknown>): {
     rankedSizes.push(entry.url);
   }
 
-  const ordered = dedupeUrls([...rankedSizes, ...directCandidates]);
-  if (ordered.length === 0) return null;
+  const orderedBase = dedupeUrls([...rankedSizes, ...directCandidates]);
+  if (orderedBase.length === 0) return null;
+  const ordered = expandHighResBehanceUrls(orderedBase, 'max');
 
-  const dimsObj = isRecord(moduleObj.dimensions)
-    ? moduleObj.dimensions
-    : isRecord(moduleObj.original_dimensions)
-      ? moduleObj.original_dimensions
+  const dimsObj = isRecord(effectiveObj.dimensions)
+    ? effectiveObj.dimensions
+    : isRecord(effectiveObj.original_dimensions)
+      ? effectiveObj.original_dimensions
       : undefined;
 
   const origWidth =
     asNumber(dimsObj?.original && isRecord(dimsObj.original) ? dimsObj.original.width : undefined) ??
     asNumber(dimsObj?.width) ??
-    asNumber(moduleObj.original_width) ??
-    asNumber(moduleObj.width) ??
-    asNumber(moduleObj.flex_width) ??
+    asNumber(effectiveObj.original_width) ??
+    asNumber(effectiveObj.width) ??
+    asNumber(effectiveObj.flex_width) ??
     1400;
 
   const origHeight =
     asNumber(dimsObj?.original && isRecord(dimsObj.original) ? dimsObj.original.height : undefined) ??
     asNumber(dimsObj?.height) ??
-    asNumber(moduleObj.original_height) ??
-    asNumber(moduleObj.height) ??
-    asNumber(moduleObj.flex_height) ??
+    asNumber(effectiveObj.original_height) ??
+    asNumber(effectiveObj.height) ??
+    asNumber(effectiveObj.flex_height) ??
     Math.round(origWidth * 0.65);
 
   return {
@@ -922,15 +1002,28 @@ function normalizeRawModule(
   return null;
 }
 
-function findProjectObject(json: unknown): Record<string, unknown> | null {
+function derefApollo(
+  value: unknown,
+  root: Record<string, unknown>,
+  depth = 0
+): unknown {
+  if (depth > 8 || !value) return value;
+  if (isRecord(value) && typeof value.__ref === 'string') {
+    const target = root[value.__ref];
+    if (target) return derefApollo(target, root, depth + 1);
+  }
+  return value;
+}
+
+function findProjectObject(json: unknown, targetProjectId?: string): { project: Record<string, unknown>; root: Record<string, unknown> } | null {
   if (!isRecord(json)) return null;
 
-  // Common Behance state shapes
+  // Fast paths for common Behance state shapes
   if (isRecord(json.project) && isRecord(json.project.project) && Array.isArray(json.project.project.modules)) {
-    return json.project.project;
+    return { project: json.project.project, root: json };
   }
   if (isRecord(json.project) && Array.isArray(json.project.modules)) {
-    return json.project;
+    return { project: json.project, root: json };
   }
   if (
     isRecord(json.props) &&
@@ -938,15 +1031,63 @@ function findProjectObject(json: unknown): Record<string, unknown> | null {
     isRecord(json.props.pageProps.project) &&
     Array.isArray(json.props.pageProps.project.modules)
   ) {
-    return json.props.pageProps.project;
+    return { project: json.props.pageProps.project, root: json };
   }
   if (isRecord(json.data) && isRecord(json.data.project) && Array.isArray(json.data.project.modules)) {
-    return json.data.project;
+    return { project: json.data.project, root: json };
   }
   if (Array.isArray(json.modules)) {
-    return json;
+    return { project: json, root: json };
   }
-  return null;
+
+  // Bounded BFS for deeply nested Redux / Apollo / GraphQL state trees
+  const queue: Record<string, unknown>[] = [json];
+  const visited = new WeakSet<object>();
+  let best: Record<string, unknown> | null = null;
+  let bestScore = -1;
+  let steps = 0;
+
+  while (queue.length > 0 && steps < 12000) {
+    const cur = queue.shift() as Record<string, unknown>;
+    steps++;
+    if (visited.has(cur)) continue;
+    visited.add(cur);
+
+    if (Array.isArray(cur.modules) && cur.modules.length > 0) {
+      const sample = derefApollo(cur.modules[0], json);
+      const looksLikeMod =
+        isRecord(sample) &&
+        (typeof sample.type === 'string' ||
+          typeof sample.__typename === 'string' ||
+          sample.sizes !== undefined ||
+          sample.components !== undefined ||
+          sample.src !== undefined ||
+          sample.text !== undefined);
+      if (looksLikeMod) {
+        let score = cur.modules.length;
+        if (targetProjectId && String(cur.id ?? '') === targetProjectId) score += 10000;
+        if (typeof cur.name === 'string' || typeof cur.title === 'string') score += 50;
+        if (isRecord(cur.styles)) score += 25;
+        if (isRecord(cur.owner) || Array.isArray(cur.owners)) score += 25;
+        if (score > bestScore) {
+          bestScore = score;
+          best = cur;
+        }
+      }
+    }
+
+    for (const val of Object.values(cur)) {
+      if (isRecord(val) && !visited.has(val)) {
+        queue.push(val);
+      } else if (Array.isArray(val) && val.length > 0 && val.length <= 200) {
+        for (const item of val) {
+          if (isRecord(item) && !visited.has(item)) queue.push(item);
+        }
+      }
+    }
+  }
+
+  return best ? { project: best, root: json } : null;
 }
 
 function extractOwnerName(project: Record<string, unknown>): string {
@@ -1088,15 +1229,17 @@ function parseProjectJson(json: unknown, sourceUrl?: string): NormalizedCaseStud
     return normalizeExistingCaseStudy(json, sourceUrl);
   }
 
-  const project = findProjectObject(json);
-  if (!project) return null;
+  const targetId = sourceUrl ? parseBehanceUrl(sourceUrl)?.projectId : undefined;
+  const found = findProjectObject(json, targetId);
+  if (!found) return null;
 
+  const { project, root } = found;
   const canvas = extractCanvasStyles(project);
   const rawModules = Array.isArray(project.modules) ? project.modules : [];
   const modules: CaseStudyModule[] = [];
 
   for (let i = 0; i < rawModules.length; i++) {
-    const raw = rawModules[i];
+    const raw = derefApollo(rawModules[i], root);
     if (!isRecord(raw)) continue;
     const mod = normalizeRawModule(raw, i, canvas.maxWidth);
     if (mod) modules.push(mod);
@@ -1183,25 +1326,48 @@ function parseSemanticHtmlFallback(html: string, sourceUrl?: string): Normalized
 
     if (m[4] !== undefined) {
       const attrs = m[4];
+      const srcsetAttr = attrs.match(/\bsrcset=["']([^"']+)["']/i)?.[1];
+      let bestFromSrcset: string | undefined;
+      if (srcsetAttr) {
+        const parsedSet = srcsetAttr
+          .split(',')
+          .map((part) => part.trim().split(/\s+/))
+          .map(([u, desc]) => ({
+            url: normalizeUrl(u),
+            score: desc?.endsWith('w')
+              ? Number.parseInt(desc, 10)
+              : desc?.endsWith('x')
+                ? Number.parseFloat(desc) * 1400
+                : 0,
+          }))
+          .filter((item): item is { url: string; score: number } => Boolean(item.url))
+          .sort((a, b) => b.score - a.score);
+        bestFromSrcset = parsedSet[0]?.url;
+      }
       const src = normalizeUrl(
-        attrs.match(/\bdata-src=["']([^"']+)["']/i)?.[1] ??
+        bestFromSrcset ??
+          attrs.match(/\bdata-src=["']([^"']+)["']/i)?.[1] ??
           attrs.match(/\bsrc=["']([^"']+)["']/i)?.[1]
       );
       if (!src || seenUrls.has(src)) continue;
-      if (/avatar|icon|logo|badge|blank\.gif|1x1/i.test(src)) continue;
-      if (!/behance\.net|adobe\.com|mir-s3-cdn/i.test(src) && !/\.(?:png|jpe?g|gif|webp)(?:[?#]|$)/i.test(src)) {
+      if (/\/avatars?\/|\/profile_images\/|icon|logo|badge|blank\.gif|1x1\./i.test(src)) continue;
+      if (!/behance\.net|adobe\.com|mir-s3-cdn|\/project_modules\//i.test(src) && !/\.(?:png|jpe?g|gif|webp)(?:[?#]|$)/i.test(src)) {
         continue;
       }
       seenUrls.add(src);
       const width = Number(attrs.match(/\bwidth=["']?(\d+)/i)?.[1] ?? 1400);
       const height = Number(attrs.match(/\bheight=["']?(\d+)/i)?.[1] ?? 900);
       const alt = attrs.match(/\balt=["']([^"']*)["']/i)?.[1];
+      const expanded = expandHighResBehanceUrls([src], 'max');
+      const primaryUrl = expanded[0] ?? src;
+      const fallbackUrls = expanded.slice(1);
       if (isGifUrl(src)) {
         modules.push({
           type: 'gif',
           id: `html-gif-${order + 1}`,
           order: order++,
-          url: src,
+          url: primaryUrl,
+          fallbackUrls,
           width: Math.max(1, width),
           height: Math.max(1, height),
           alt: alt ? decodeHtmlEntities(alt) : undefined,
@@ -1211,7 +1377,8 @@ function parseSemanticHtmlFallback(html: string, sourceUrl?: string): Normalized
           type: 'image',
           id: `html-img-${order + 1}`,
           order: order++,
-          url: src,
+          url: primaryUrl,
+          fallbackUrls,
           width: Math.max(1, width),
           height: Math.max(1, height),
           alt: alt ? decodeHtmlEntities(alt) : undefined,

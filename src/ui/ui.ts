@@ -8,6 +8,7 @@ import {
   normalizeSyncCode,
 } from '../shared/config.ts';
 import {
+  expandHighResBehanceUrls,
   parseBehanceInput,
   parseBehanceUrl,
   summarizeCaseStudy,
@@ -15,6 +16,7 @@ import {
 import type {
   CaseStudyModule,
   GridItemModule,
+  ImageQuality,
   ImportOptions,
   ImportStats,
   NormalizedCaseStudy,
@@ -40,14 +42,13 @@ function $<T extends HTMLElement>(id: string): T {
 
 const serverStatusBtn = $<HTMLButtonElement>('serverStatusBtn');
 const serverStatusText = $<HTMLSpanElement>('serverStatusText');
-const tabLink = $<HTMLButtonElement>('tabLink');
-const tabCapture = $<HTMLButtonElement>('tabCapture');
-const panelLink = $<HTMLElement>('panelLink');
-const panelCapture = $<HTMLElement>('panelCapture');
-const syncCodeInput = $<HTMLInputElement>('syncCodeInput');
-const loadCodeBtn = $<HTMLButtonElement>('loadCodeBtn');
-const behanceUrlInput = $<HTMLInputElement>('behanceUrlInput');
-const fetchUrlBtn = $<HTMLButtonElement>('fetchUrlBtn');
+const primaryView = $<HTMLElement>('primaryView');
+const manualView = $<HTMLElement>('manualView');
+const smartInput = $<HTMLInputElement>('smartInput');
+const modePill = $<HTMLSpanElement>('modePill');
+const loadBtn = $<HTMLButtonElement>('loadBtn');
+const openManualBtn = $<HTMLButtonElement>('openManualBtn');
+const backManualBtn = $<HTMLButtonElement>('backManualBtn');
 const copyScriptBtn = $<HTMLButtonElement>('copyScriptBtn');
 const bookmarkletLink = $<HTMLAnchorElement>('bookmarkletLink');
 const pasteInput = $<HTMLTextAreaElement>('pasteInput');
@@ -57,22 +58,20 @@ const statusBannerText = $<HTMLSpanElement>('statusBannerText');
 const bannerActionBtn = $<HTMLButtonElement>('bannerActionBtn');
 const previewCard = $<HTMLElement>('previewCard');
 const studyTitle = $<HTMLDivElement>('studyTitle');
-const studyAuthor = $<HTMLDivElement>('studyAuthor');
+const studyMeta = $<HTMLDivElement>('studyMeta');
 const swatchBox = $<HTMLSpanElement>('swatchBox');
-const swatchText = $<HTMLSpanElement>('swatchText');
-const studyBadges = $<HTMLDivElement>('studyBadges');
 const optionsToggleBtn = $<HTMLButtonElement>('optionsToggleBtn');
 const optionsChevron = $<HTMLSpanElement>('optionsChevron');
 const optionsBody = $<HTMLDivElement>('optionsBody');
 const optWidth = $<HTMLInputElement>('optWidth');
 const optSpacing = $<HTMLInputElement>('optSpacing');
+const optQuality = $<HTMLSelectElement>('optQuality');
 const optImages = $<HTMLInputElement>('optImages');
 const optGifs = $<HTMLInputElement>('optGifs');
 const optVideos = $<HTMLInputElement>('optVideos');
 const optText = $<HTMLInputElement>('optText');
 const optEmbeds = $<HTMLInputElement>('optEmbeds');
 const optSlice = $<HTMLInputElement>('optSlice');
-const optProxyUrl = $<HTMLInputElement>('optProxyUrl');
 const importBtn = $<HTMLButtonElement>('importBtn');
 const progressCard = $<HTMLElement>('progressCard');
 const progressLabel = $<HTMLSpanElement>('progressLabel');
@@ -80,9 +79,12 @@ const progressPct = $<HTMLSpanElement>('progressPct');
 const progressFill = $<HTMLDivElement>('progressFill');
 const cancelImportBtn = $<HTMLButtonElement>('cancelImportBtn');
 const reportCard = $<HTMLElement>('reportCard');
-const reportTitle = $<HTMLElement>('reportTitle');
-const reportSummary = $<HTMLSpanElement>('reportSummary');
+const reportTitle = $<HTMLDivElement>('reportTitle');
+const reportSummary = $<HTMLDivElement>('reportSummary');
+const reportWarnWrap = $<HTMLDetailsElement>('reportWarnWrap');
+const reportWarnCount = $<HTMLElement>('reportWarnCount');
 const reportWarnings = $<HTMLUListElement>('reportWarnings');
+const resetBtn = $<HTMLButtonElement>('resetBtn');
 const privacyLink = $<HTMLAnchorElement>('privacyLink');
 
 let currentStudy: NormalizedCaseStudy | null = null;
@@ -94,8 +96,41 @@ let pendingModuleResolver: ((res: { counts: Partial<ImportStats>; warnings: stri
 let pendingModuleRejecter: ((err: Error) => void) | null = null;
 let serverOnline = false;
 
+type SmartInputMode = 'code' | 'url' | 'raw' | null;
+
 function postToPlugin(msg: UiToPluginMessage): void {
   parent.postMessage({ pluginMessage: msg }, '*');
+}
+
+function detectInputMode(raw: string): SmartInputMode {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('{') || trimmed.startsWith('[' ) || trimmed.startsWith('<')) return 'raw';
+  if (parseBehanceUrl(trimmed)) return 'url';
+  if (normalizeSyncCode(trimmed)) return 'code';
+  return null;
+}
+
+function updateInputModeIndicator(): SmartInputMode {
+  const mode = detectInputMode(smartInput.value);
+  smartInput.classList.toggle('is-code', mode === 'code');
+  if (!mode) {
+    modePill.classList.add('hidden');
+    loadBtn.textContent = 'Load Case Study';
+  } else if (mode === 'code') {
+    modePill.textContent = 'Sync Code';
+    modePill.classList.remove('hidden');
+    loadBtn.textContent = 'Load from Sync Code';
+  } else if (mode === 'url') {
+    modePill.textContent = 'Behance URL';
+    modePill.classList.remove('hidden');
+    loadBtn.textContent = 'Fetch from URL';
+  } else {
+    modePill.textContent = 'Capture Data';
+    modePill.classList.remove('hidden');
+    loadBtn.textContent = 'Parse & Preview';
+  }
+  return mode;
 }
 
 function showBanner(
@@ -120,20 +155,16 @@ function hideBanner(): void {
   statusBanner.classList.add('hidden');
 }
 
-function switchTab(mode: 'link' | 'capture'): void {
-  const isLink = mode === 'link';
-  tabLink.classList.toggle('active', isLink);
-  tabLink.setAttribute('aria-selected', String(isLink));
-  tabCapture.classList.toggle('active', !isLink);
-  tabCapture.setAttribute('aria-selected', String(!isLink));
-  panelLink.classList.toggle('hidden', !isLink);
-  panelCapture.classList.toggle('hidden', isLink);
+function setManualMode(open: boolean): void {
+  primaryView.classList.toggle('hidden', open);
+  manualView.classList.toggle('hidden', !open);
+  hideBanner();
 }
 
 function updateRelayLinks(): void {
-  const proxyUrl = normalizeProxyUrl(optProxyUrl.value || DEFAULT_WORKER_URL);
+  const proxyUrl = normalizeProxyUrl(DEFAULT_WORKER_URL);
   bookmarkletLink.href = generateBookmarkletHref(proxyUrl);
-  bookmarkletLink.title = 'Drag this link to your browser bookmarks bar';
+  bookmarkletLink.title = 'Drag to your bookmarks bar';
   privacyLink.href = `${proxyUrl}${PRIVACY_PATH}`;
 }
 
@@ -146,12 +177,13 @@ function readOptions(): ImportOptions {
     targetWidth: Number.isFinite(widthVal) && widthVal >= 320 ? Math.round(widthVal) : 1400,
     moduleSpacingOverride: spacingVal !== null && Number.isFinite(spacingVal) ? Math.round(spacingVal) : null,
     sliceTallImages: optSlice.checked,
+    imageQuality: (optQuality.value === 'standard' ? 'standard' : 'max') as ImageQuality,
     includeImages: optImages.checked,
     includeGifs: optGifs.checked,
     includeVideos: optVideos.checked,
     includeText: optText.checked,
     includeEmbeds: optEmbeds.checked,
-    proxyUrl: normalizeProxyUrl(optProxyUrl.value || DEFAULT_WORKER_URL),
+    proxyUrl: normalizeProxyUrl(DEFAULT_WORKER_URL),
   };
 }
 
@@ -161,12 +193,12 @@ function saveSettings(): void {
     targetWidth: opts.targetWidth,
     moduleSpacingOverride: opts.moduleSpacingOverride,
     sliceTallImages: opts.sliceTallImages,
+    imageQuality: opts.imageQuality,
     includeImages: opts.includeImages,
     includeGifs: opts.includeGifs,
     includeVideos: opts.includeVideos,
     includeText: opts.includeText,
     includeEmbeds: opts.includeEmbeds,
-    proxyUrl: opts.proxyUrl,
   };
   postToPlugin({ type: 'SAVE_SETTINGS', settings });
 }
@@ -177,21 +209,17 @@ function applySettings(s: StoredSettings): void {
     optSpacing.value = String(s.moduleSpacingOverride);
   }
   if (typeof s.sliceTallImages === 'boolean') optSlice.checked = s.sliceTallImages;
+  if (s.imageQuality === 'max' || s.imageQuality === 'standard') optQuality.value = s.imageQuality;
   if (typeof s.includeImages === 'boolean') optImages.checked = s.includeImages;
   if (typeof s.includeGifs === 'boolean') optGifs.checked = s.includeGifs;
   if (typeof s.includeVideos === 'boolean') optVideos.checked = s.includeVideos;
   if (typeof s.includeText === 'boolean') optText.checked = s.includeText;
   if (typeof s.includeEmbeds === 'boolean') optEmbeds.checked = s.includeEmbeds;
-  if (typeof s.proxyUrl === 'string' && s.proxyUrl.trim()) {
-    optProxyUrl.value = s.proxyUrl;
-  } else {
-    optProxyUrl.value = DEFAULT_WORKER_URL;
-  }
   updateRelayLinks();
 }
 
 async function checkServerHealth(): Promise<boolean> {
-  const base = normalizeProxyUrl(optProxyUrl.value || DEFAULT_WORKER_URL);
+  const base = normalizeProxyUrl(DEFAULT_WORKER_URL);
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2500);
@@ -205,51 +233,46 @@ async function checkServerHealth(): Promise<boolean> {
   }
 
   serverStatusBtn.classList.toggle('online', serverOnline);
-  serverStatusText.textContent = serverOnline ? 'Relay Online' : 'Relay Offline';
+  serverStatusText.textContent = serverOnline ? 'Online' : 'Offline';
+  serverStatusBtn.title = serverOnline
+    ? 'Relay online — click to refresh'
+    : 'Relay offline — click to retry';
   return serverOnline;
+}
+
+function formatStatsLine(study: NormalizedCaseStudy): string {
+  const s = summarizeCaseStudy(study);
+  const parts: string[] = [];
+  if (s.images) parts.push(`${s.images} img`);
+  if (s.gifs) parts.push(`${s.gifs} GIF`);
+  if (s.videos) parts.push(`${s.videos} video`);
+  if (s.grids) parts.push(`${s.grids} grid`);
+  if (s.text) parts.push(`${s.text} text`);
+  if (s.embeds) parts.push(`${s.embeds} embed`);
+  return parts.length ? parts.join(' · ') : `${study.modules.length} modules`;
 }
 
 function renderPreview(study: NormalizedCaseStudy): void {
   currentStudy = study;
-  const stats = summarizeCaseStudy(study);
-
   studyTitle.textContent = study.title;
-  studyAuthor.textContent = `${study.author} · ${study.modules.length} module${study.modules.length === 1 ? '' : 's'} · ${study.canvas.moduleSpacing}px gap`;
+  studyMeta.textContent = `${study.author} · ${formatStatsLine(study)}`;
   swatchBox.style.backgroundColor = study.canvas.backgroundColor;
-  swatchText.textContent = study.canvas.backgroundColor;
-
-  studyBadges.innerHTML = '';
-  const items: Array<{ label: string; highlight?: boolean }> = [];
-  if (stats.images > 0) items.push({ label: `${stats.images} Image${stats.images === 1 ? '' : 's'}`, highlight: true });
-  if (stats.gifs > 0) items.push({ label: `${stats.gifs} GIF${stats.gifs === 1 ? '' : 's'}`, highlight: true });
-  if (stats.videos > 0) items.push({ label: `${stats.videos} Video${stats.videos === 1 ? '' : 's'}`, highlight: true });
-  if (stats.grids > 0) items.push({ label: `${stats.grids} Grid${stats.grids === 1 ? '' : 's'}` });
-  if (stats.text > 0) items.push({ label: `${stats.text} Text` });
-  if (stats.embeds > 0) items.push({ label: `${stats.embeds} Embed${stats.embeds === 1 ? '' : 's'}` });
-  if (items.length === 0) items.push({ label: 'No media modules found' });
-
-  for (const item of items) {
-    const badge = document.createElement('span');
-    badge.className = `badge${item.highlight ? ' highlight' : ''}`;
-    badge.textContent = item.label;
-    studyBadges.appendChild(badge);
-  }
 
   previewCard.classList.remove('hidden');
   reportCard.classList.add('hidden');
+  progressCard.classList.add('hidden');
   importBtn.disabled = study.modules.length === 0;
 }
 
-async function handleLoadSyncCode(): Promise<void> {
-  hideBanner();
-  const code = normalizeSyncCode(syncCodeInput.value);
+async function loadFromSyncCode(rawCode: string): Promise<void> {
+  const code = normalizeSyncCode(rawCode);
   if (!code) {
-    showBanner('error', 'Enter a valid 6-character Sync Code (for example K7X-4M9).');
+    showBanner('error', 'Enter a valid 6-character Sync Code (e.g. K7X-4M9).');
     return;
   }
 
-  loadCodeBtn.disabled = true;
-  loadCodeBtn.textContent = 'Loading…';
+  loadBtn.disabled = true;
+  loadBtn.textContent = 'Loading…';
 
   try {
     const opts = readOptions();
@@ -261,34 +284,34 @@ async function handleLoadSyncCode(): Promise<void> {
     };
 
     if (!res.ok || !data.ok || !data.caseStudy) {
-      showBanner('warning', data.message ?? 'Sync Code not found or expired (codes expire after 10 minutes).');
+      showBanner('warning', data.message ?? 'Sync Code not found or expired (codes last 10 min).');
       return;
     }
 
+    setManualMode(false);
     renderPreview(data.caseStudy);
-    showBanner('success', `Loaded "${data.caseStudy.title}" (${data.caseStudy.modules.length} modules). Ready to import!`);
   } catch (err) {
     showBanner(
       'error',
-      `Could not reach relay (${err instanceof Error ? err.message : String(err)}). You can paste JSON directly in the Extension & Paste tab.`
+      `Could not reach relay (${err instanceof Error ? err.message : String(err)}).`,
+      'Paste JSON instead',
+      () => setManualMode(true)
     );
   } finally {
-    loadCodeBtn.disabled = false;
-    loadCodeBtn.textContent = 'Load Code';
+    loadBtn.disabled = false;
+    updateInputModeIndicator();
   }
 }
 
-async function handleFetchUrl(): Promise<void> {
-  hideBanner();
-  const rawUrl = behanceUrlInput.value.trim();
+async function loadFromBehanceUrl(rawUrl: string): Promise<void> {
   const parsed = parseBehanceUrl(rawUrl);
   if (!parsed) {
-    showBanner('error', 'Please paste a valid Behance gallery URL (e.g. https://www.behance.net/gallery/123456/Case-Study).');
+    showBanner('error', 'Paste a valid Behance gallery URL or 6-character Sync Code.');
     return;
   }
 
-  fetchUrlBtn.disabled = true;
-  fetchUrlBtn.textContent = 'Fetching…';
+  loadBtn.disabled = true;
+  loadBtn.textContent = 'Fetching…';
 
   try {
     const opts = readOptions();
@@ -296,9 +319,9 @@ async function handleFetchUrl(): Promise<void> {
     if (!online) {
       showBanner(
         'warning',
-        'Relay server is offline. Use the 1-click Companion Chrome Extension or paste JSON in the Extension & Paste tab.',
-        'Open Extension & Paste',
-        () => switchTab('capture')
+        'Relay is offline. Capture with the Chrome Extension or Bookmarklet instead.',
+        'Open Manual Capture',
+        () => setManualMode(true)
       );
       return;
     }
@@ -320,12 +343,12 @@ async function handleFetchUrl(): Promise<void> {
       if (data.code === 'CHALLENGE_REQUIRED') {
         showBanner(
           'warning',
-          data.message ?? 'Behance requested browser verification for direct fetch. Use the Companion Chrome Extension or Bookmarklet instead.',
-          'Open Extension & Paste',
-          () => switchTab('capture')
+          'Behance asked for browser verification. Use the Chrome Extension or Bookmarklet for a 1-click Sync Code.',
+          'Bookmarklet / Paste',
+          () => setManualMode(true)
         );
       } else {
-        showBanner('error', data.message ?? 'Could not fetch this Behance case study.');
+        showBanner('error', data.message ?? 'Could not fetch this case study.');
       }
       return;
     }
@@ -333,17 +356,41 @@ async function handleFetchUrl(): Promise<void> {
     if (data.caseStudy.modules.length === 0) {
       showBanner(
         'warning',
-        'Page fetched, but no media modules were found. Try capturing from your rendered Chrome tab instead.',
-        'Open Extension & Paste',
-        () => switchTab('capture')
+        'No modules found on direct fetch. Capture from your open browser tab instead.',
+        'Bookmarklet / Paste',
+        () => setManualMode(true)
       );
     }
     renderPreview(data.caseStudy);
   } catch (err) {
     showBanner('error', `Fetch failed: ${err instanceof Error ? err.message : String(err)}`);
   } finally {
-    fetchUrlBtn.disabled = false;
-    fetchUrlBtn.textContent = 'Fetch URL';
+    loadBtn.disabled = false;
+    updateInputModeIndicator();
+  }
+}
+
+async function handleSmartSubmit(): Promise<void> {
+  hideBanner();
+  const raw = smartInput.value.trim();
+  const mode = detectInputMode(raw);
+  if (!mode) {
+    showBanner('error', 'Paste a 6-character Sync Code (e.g. K7X-4M9) or a Behance gallery URL.');
+    return;
+  }
+  if (mode === 'code') {
+    await loadFromSyncCode(raw);
+    return;
+  }
+  if (mode === 'url') {
+    await loadFromBehanceUrl(raw);
+    return;
+  }
+  try {
+    const study = parseBehanceInput(raw);
+    renderPreview(study);
+  } catch (err) {
+    showBanner('error', err instanceof Error ? err.message : 'Could not parse pasted content.');
   }
 }
 
@@ -352,11 +399,6 @@ async function copyExtractorScript(): Promise<void> {
   const script = generateBrowserExtractorScript(opts.proxyUrl);
   try {
     await navigator.clipboard.writeText(script);
-    copyScriptBtn.textContent = 'Copied!';
-    setTimeout(() => {
-      copyScriptBtn.textContent = 'Copy Console Script';
-    }, 1800);
-    showBanner('success', 'Copied! Open the Behance case study in Chrome, open DevTools Console, paste, and press Enter.');
   } catch {
     const tmp = document.createElement('textarea');
     tmp.value = script;
@@ -364,27 +406,27 @@ async function copyExtractorScript(): Promise<void> {
     tmp.select();
     document.execCommand('copy');
     tmp.remove();
-    copyScriptBtn.textContent = 'Copied!';
-    setTimeout(() => {
-      copyScriptBtn.textContent = 'Copy Console Script';
-    }, 1800);
-    showBanner('success', 'Copied extractor script to clipboard.');
   }
+  copyScriptBtn.textContent = 'Copied ✓';
+  setTimeout(() => {
+    copyScriptBtn.textContent = 'Copy Script';
+  }, 1800);
+  showBanner('success', 'Script copied — paste in DevTools Console on your Behance tab.');
 }
 
 function handleParsePaste(): void {
   hideBanner();
   const raw = pasteInput.value.trim();
   if (!raw) {
-    showBanner('error', 'Paste extracted JSON or Behance page HTML first.');
+    showBanner('error', 'Paste extracted JSON or Behance HTML first.');
     return;
   }
   try {
-    const study = parseBehanceInput(raw, behanceUrlInput.value.trim() || undefined);
+    const study = parseBehanceInput(raw, smartInput.value.trim() || undefined);
+    setManualMode(false);
     renderPreview(study);
-    showBanner('success', `Parsed "${study.title}" with ${study.modules.length} modules.`);
   } catch (err) {
-    showBanner('error', err instanceof Error ? err.message : 'Failed to parse pasted content.');
+    showBanner('error', err instanceof Error ? err.message : 'Failed to parse content.');
   }
 }
 
@@ -422,11 +464,11 @@ async function prepareGridItem(item: GridItemModule, opts: ImportOptions): Promi
   if (item.type === 'image' && !opts.includeImages) return null;
 
   try {
-    const fetched = await fetchMediaBytes(
+    const candidateUrls = expandHighResBehanceUrls(
       [item.url, ...(item.fallbackUrls ?? [])],
-      opts.proxyUrl,
-      true
+      opts.imageQuality ?? 'max'
     );
+    const fetched = await fetchMediaBytes(candidateUrls, opts.proxyUrl, true);
     const format = sniffMediaFormat(fetched.bytes, fetched.contentType, fetched.sourceUrl);
     const asset = await prepareImageForFigma(
       fetched.bytes,
@@ -463,11 +505,11 @@ async function prepareModule(mod: CaseStudyModule, opts: ImportOptions): Promise
     if (mod.type === 'image' && !opts.includeImages) return null;
     if (mod.type === 'gif' && !opts.includeGifs) return null;
     try {
-      const fetched = await fetchMediaBytes(
+      const candidateUrls = expandHighResBehanceUrls(
         [mod.url, ...(mod.fallbackUrls ?? [])],
-        opts.proxyUrl,
-        true
+        opts.imageQuality ?? 'max'
       );
+      const fetched = await fetchMediaBytes(candidateUrls, opts.proxyUrl, true);
       const format = sniffMediaFormat(fetched.bytes, fetched.contentType, fetched.sourceUrl);
       const asset = await prepareImageForFigma(
         fetched.bytes,
@@ -635,12 +677,12 @@ async function runImport(): Promise<void> {
   isImporting = true;
   cancelRequested = false;
   importBtn.disabled = true;
-  fetchUrlBtn.disabled = true;
-  loadCodeBtn.disabled = true;
+  loadBtn.disabled = true;
   cancelImportBtn.disabled = false;
+  previewCard.classList.add('hidden');
   progressCard.classList.remove('hidden');
   reportCard.classList.add('hidden');
-  setProgress(0, currentStudy.modules.length, 'Creating case study frame…');
+  setProgress(0, currentStudy.modules.length, 'Creating frame…');
 
   try {
     const readyPromise = waitForImportReady();
@@ -665,7 +707,7 @@ async function runImport(): Promise<void> {
         return;
       }
       const mod = currentStudy.modules[i];
-      setProgress(i, total, `Importing ${i + 1}/${total}: ${mod.type.toUpperCase()}…`);
+      setProgress(i, total, `Importing ${i + 1} of ${total} · ${mod.type}`);
       const prepared = await prepareModule(mod, opts);
       if (!prepared) {
         setProgress(i + 1, total, `Skipped ${mod.type}`);
@@ -674,7 +716,7 @@ async function runImport(): Promise<void> {
       const donePromise = waitForModuleDone();
       postToPlugin({ type: 'IMPORT_MODULE', index: i, module: prepared });
       await donePromise;
-      setProgress(i + 1, total, `Imported ${i + 1}/${total}: ${prepared.type.toUpperCase()}`);
+      setProgress(i + 1, total, `Imported ${i + 1} of ${total}`);
     }
 
     if (cancelRequested) {
@@ -686,9 +728,9 @@ async function runImport(): Promise<void> {
   } catch (err) {
     isImporting = false;
     importBtn.disabled = false;
-    fetchUrlBtn.disabled = false;
-    loadCodeBtn.disabled = false;
+    loadBtn.disabled = false;
     progressCard.classList.add('hidden');
+    previewCard.classList.remove('hidden');
     showBanner('error', `Import failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
@@ -698,31 +740,43 @@ function renderReport(
   stats: ImportStats,
   warnings: string[]
 ): void {
-  reportTitle.textContent = `Imported "${frameName}"`;
+  reportTitle.textContent = frameName.replace(/^Behance\s*—\s*/i, '');
   const parts: string[] = [];
-  if (stats.images) parts.push(`${stats.images} image${stats.images === 1 ? '' : 's'}`);
-  if (stats.gifs) parts.push(`${stats.gifs} GIF${stats.gifs === 1 ? '' : 's'}`);
-  if (stats.videos) parts.push(`${stats.videos} video${stats.videos === 1 ? '' : 's'}`);
-  if (stats.videoFallbacks) parts.push(`${stats.videoFallbacks} video poster fallback${stats.videoFallbacks === 1 ? '' : 's'}`);
-  if (stats.grids) parts.push(`${stats.grids} grid${stats.grids === 1 ? '' : 's'}`);
-  if (stats.textBlocks) parts.push(`${stats.textBlocks} text block${stats.textBlocks === 1 ? '' : 's'}`);
-  if (stats.embeds) parts.push(`${stats.embeds} embed${stats.embeds === 1 ? '' : 's'}`);
-  reportSummary.textContent = parts.length > 0 ? parts.join(' · ') : 'Case study frame created.';
+  if (stats.images) parts.push(`${stats.images} img`);
+  if (stats.gifs) parts.push(`${stats.gifs} GIF`);
+  if (stats.videos) parts.push(`${stats.videos} video`);
+  if (stats.videoFallbacks) parts.push(`${stats.videoFallbacks} poster`);
+  if (stats.grids) parts.push(`${stats.grids} grid`);
+  if (stats.textBlocks) parts.push(`${stats.textBlocks} text`);
+  if (stats.embeds) parts.push(`${stats.embeds} embed`);
+  reportSummary.textContent = parts.length ? parts.join(' · ') : 'Imported to canvas';
 
   reportWarnings.innerHTML = '';
   if (warnings.length > 0) {
-    reportCard.className = 'banner warning';
+    reportWarnCount.textContent = `${warnings.length} note${warnings.length === 1 ? '' : 's'}`;
     for (const w of warnings) {
       const li = document.createElement('li');
       li.textContent = w;
       reportWarnings.appendChild(li);
     }
-    reportWarnings.classList.remove('hidden');
+    reportWarnWrap.classList.remove('hidden');
   } else {
-    reportCard.className = 'banner success';
-    reportWarnings.classList.add('hidden');
+    reportWarnWrap.classList.add('hidden');
   }
   reportCard.classList.remove('hidden');
+}
+
+function resetFlow(): void {
+  currentStudy = null;
+  smartInput.value = '';
+  pasteInput.value = '';
+  updateInputModeIndicator();
+  hideBanner();
+  previewCard.classList.add('hidden');
+  progressCard.classList.add('hidden');
+  reportCard.classList.add('hidden');
+  setManualMode(false);
+  smartInput.focus();
 }
 
 // Listen for messages from Figma sandbox
@@ -753,8 +807,7 @@ window.addEventListener('message', (event: MessageEvent) => {
   if (msg.type === 'IMPORT_COMPLETE') {
     isImporting = false;
     importBtn.disabled = false;
-    fetchUrlBtn.disabled = false;
-    loadCodeBtn.disabled = false;
+    loadBtn.disabled = false;
     progressCard.classList.add('hidden');
     renderReport(msg.frameName, msg.stats, msg.warnings);
     return;
@@ -763,9 +816,9 @@ window.addEventListener('message', (event: MessageEvent) => {
   if (msg.type === 'IMPORT_CANCELLED') {
     isImporting = false;
     importBtn.disabled = false;
-    fetchUrlBtn.disabled = false;
-    loadCodeBtn.disabled = false;
+    loadBtn.disabled = false;
     progressCard.classList.add('hidden');
+    if (currentStudy) previewCard.classList.remove('hidden');
     pendingReadyRejecter?.(new Error('Cancelled'));
     pendingModuleRejecter?.(new Error('Cancelled'));
     pendingReadyResolver = null;
@@ -779,9 +832,9 @@ window.addEventListener('message', (event: MessageEvent) => {
   if (msg.type === 'IMPORT_ERROR') {
     isImporting = false;
     importBtn.disabled = false;
-    fetchUrlBtn.disabled = false;
-    loadCodeBtn.disabled = false;
+    loadBtn.disabled = false;
     progressCard.classList.add('hidden');
+    if (currentStudy) previewCard.classList.remove('hidden');
     pendingReadyRejecter?.(new Error(msg.message));
     pendingModuleRejecter?.(new Error(msg.message));
     pendingReadyResolver = null;
@@ -793,23 +846,28 @@ window.addEventListener('message', (event: MessageEvent) => {
 });
 
 // Wire UI events
-tabLink.addEventListener('click', () => switchTab('link'));
-tabCapture.addEventListener('click', () => switchTab('capture'));
 serverStatusBtn.addEventListener('click', () => {
   void checkServerHealth();
 });
-loadCodeBtn.addEventListener('click', () => {
-  void handleLoadSyncCode();
+smartInput.addEventListener('input', () => {
+  updateInputModeIndicator();
 });
-syncCodeInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') void handleLoadSyncCode();
+smartInput.addEventListener('paste', () => {
+  setTimeout(() => {
+    const mode = updateInputModeIndicator();
+    if (mode === 'code' && !isImporting) {
+      void loadFromSyncCode(smartInput.value);
+    }
+  }, 20);
 });
-fetchUrlBtn.addEventListener('click', () => {
-  void handleFetchUrl();
+smartInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') void handleSmartSubmit();
 });
-behanceUrlInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') void handleFetchUrl();
+loadBtn.addEventListener('click', () => {
+  void handleSmartSubmit();
 });
+openManualBtn.addEventListener('click', () => setManualMode(true));
+backManualBtn.addEventListener('click', () => setManualMode(false));
 copyScriptBtn.addEventListener('click', () => {
   void copyExtractorScript();
 });
@@ -817,8 +875,8 @@ parsePasteBtn.addEventListener('click', handleParsePaste);
 optionsToggleBtn.addEventListener('click', () => {
   const hidden = optionsBody.classList.toggle('hidden');
   optionsChevron.textContent = hidden ? '▸' : '▾';
+  optionsToggleBtn.setAttribute('aria-expanded', String(!hidden));
 });
-optProxyUrl.addEventListener('input', updateRelayLinks);
 importBtn.addEventListener('click', () => {
   void runImport();
 });
@@ -827,12 +885,14 @@ cancelImportBtn.addEventListener('click', () => {
   cancelImportBtn.disabled = true;
   progressLabel.textContent = 'Cancelling…';
 });
+resetBtn.addEventListener('click', resetFlow);
 
-for (const input of [optWidth, optSpacing, optImages, optGifs, optVideos, optText, optEmbeds, optSlice, optProxyUrl]) {
+for (const input of [optWidth, optSpacing, optImages, optGifs, optVideos, optText, optEmbeds, optSlice, optQuality]) {
   input.addEventListener('change', saveSettings);
 }
 
 // Initialize
 updateRelayLinks();
+updateInputModeIndicator();
 postToPlugin({ type: 'LOAD_SETTINGS' });
 void checkServerHealth();

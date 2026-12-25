@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   generateSyncCode,
   handleWorkerFetch,
+  isAllowedClientOrigin,
   isAllowedWorkerMediaUrl,
   type CaptureRelayClient,
 } from '../worker/src/core.ts';
@@ -31,7 +32,7 @@ describe('Cloudflare Worker core', () => {
     assert.match(code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/);
   });
 
-  it('serves landing page, privacy policy, and health check', async () => {
+  it('serves landing page with security headers, privacy policy, and health check', async () => {
     const relay = createMemoryRelay();
 
     const landing = await handleWorkerFetch(
@@ -39,6 +40,8 @@ describe('Cloudflare Worker core', () => {
       relay
     );
     assert.equal(landing.status, 200);
+    assert.equal(landing.headers.get('x-frame-options'), 'DENY');
+    assert.equal(landing.headers.get('x-content-type-options'), 'nosniff');
     assert.match(await landing.text(), /CaseStudy Importer for Behance/);
 
     const privacy = await handleWorkerFetch(
@@ -46,6 +49,7 @@ describe('Cloudflare Worker core', () => {
       relay
     );
     assert.equal(privacy.status, 200);
+    assert.equal(privacy.headers.get('x-content-type-options'), 'nosniff');
     const privacyHtml = await privacy.text();
     assert.match(privacyHtml, /Privacy Policy/);
     assert.match(privacyHtml, /10 minutes/);
@@ -60,8 +64,58 @@ describe('Cloudflare Worker core', () => {
     assert.equal(json.service, 'casestudy-importer-worker');
   });
 
-  it('stores and retrieves ephemeral captures via 6-character sync code', async () => {
+  it('enforces client origin allowlist on API routes', async () => {
     const relay = createMemoryRelay();
+
+    assert.equal(
+      isAllowedClientOrigin(new Request('https://relay.example.workers.dev/api/capture', { headers: { Origin: 'null' } })),
+      true
+    );
+    assert.equal(
+      isAllowedClientOrigin(new Request('https://relay.example.workers.dev/api/capture', { headers: { Origin: 'chrome-extension://abcdef' } })),
+      true
+    );
+    assert.equal(
+      isAllowedClientOrigin(new Request('https://relay.example.workers.dev/api/capture', { headers: { Origin: 'https://www.behance.net' } })),
+      true
+    );
+    assert.equal(
+      isAllowedClientOrigin(new Request('https://relay.example.workers.dev/api/capture', { headers: { Origin: 'https://evil.example' } })),
+      false
+    );
+
+    const blocked = await handleWorkerFetch(
+      new Request('https://relay.example.workers.dev/api/capture', {
+        method: 'POST',
+        headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+        body: '{}',
+      }),
+      relay
+    );
+    assert.equal(blocked.status, 403);
+  });
+
+  it('stores and retrieves ephemeral captures and rejects non-Behance URLs', async () => {
+    const relay = createMemoryRelay();
+
+    const badUrlRes = await handleWorkerFetch(
+      new Request('https://relay.example.workers.dev/api/capture', {
+        method: 'POST',
+        headers: { Origin: 'chrome-extension://test', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          version: 'behance-to-figma-v1',
+          id: '1',
+          url: 'https://evil.example/fake',
+          title: 'Fake',
+          author: 'Bad',
+          canvas: { backgroundColor: '#FFFFFF', maxWidth: 1400, moduleSpacing: 0 },
+          modules: [],
+        }),
+      }),
+      relay
+    );
+    assert.equal(badUrlRes.status, 400);
+
     const payload = {
       version: 'behance-to-figma-v1',
       id: '9001',
@@ -77,7 +131,7 @@ describe('Cloudflare Worker core', () => {
     const postRes = await handleWorkerFetch(
       new Request('https://relay.example.workers.dev/api/capture', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { Origin: 'chrome-extension://test', 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       }),
       relay
@@ -94,9 +148,10 @@ describe('Cloudflare Worker core', () => {
     assert.equal(postJson.formattedCode, `${postJson.code.slice(0, 3)}-${postJson.code.slice(3)}`);
     assert.equal(postJson.expiresInSeconds, 600);
 
-    // Works with formatted code (dash stripped)
     const getRes = await handleWorkerFetch(
-      new Request(`https://relay.example.workers.dev/api/capture/${postJson.formattedCode}`),
+      new Request(`https://relay.example.workers.dev/api/capture/${postJson.formattedCode}`, {
+        headers: { Origin: 'null' },
+      }),
       relay
     );
     assert.equal(getRes.status, 200);
@@ -108,7 +163,6 @@ describe('Cloudflare Worker core', () => {
     assert.equal(getJson.caseStudy.title, 'Edge Sync Case Study');
     assert.equal(getJson.caseStudy.modules.length, 1);
 
-    // Missing code returns 404
     const missRes = await handleWorkerFetch(
       new Request('https://relay.example.workers.dev/api/capture/ZZZZZZ'),
       relay
@@ -116,22 +170,38 @@ describe('Cloudflare Worker core', () => {
     assert.equal(missRes.status, 404);
   });
 
-  it('enforces strict HTTPS SSRF allowlist and streams media body without buffering', async () => {
+  it('enforces strict HTTPS SSRF & MIME allowlist and streams media body with sandbox headers', async () => {
     const relay = createMemoryRelay();
 
     assert.equal(isAllowedWorkerMediaUrl('http://mir-s3-cdn-cf.behance.net/a.png'), null);
     assert.equal(isAllowedWorkerMediaUrl('https://169.254.169.254/latest'), null);
     assert.equal(isAllowedWorkerMediaUrl('https://localhost/foo.png'), null);
     assert.equal(isAllowedWorkerMediaUrl('https://evil.example/a.png'), null);
+    assert.equal(isAllowedWorkerMediaUrl('https://d123.cloudfront.net/x.png'), null);
     assert.ok(isAllowedWorkerMediaUrl('https://mir-s3-cdn-cf.behance.net/a.png'));
 
     const blocked = await handleWorkerFetch(
       new Request(
-        `https://relay.example.workers.dev/api/media?url=${encodeURIComponent('https://evil.example/a.png')}`
+        `https://relay.example.workers.dev/api/media?url=${encodeURIComponent('https://d123.cloudfront.net/x.png')}`
       ),
       relay
     );
     assert.equal(blocked.status, 403);
+
+    // Reject active SVG / HTML responses
+    const svgFetch: typeof fetch = async () =>
+      new Response('<svg onload=alert(1)></svg>', {
+        status: 200,
+        headers: { 'Content-Type': 'image/svg+xml' },
+      });
+    const svgRes = await handleWorkerFetch(
+      new Request(
+        `https://relay.example.workers.dev/api/media?url=${encodeURIComponent('https://mir-s3-cdn-cf.behance.net/bad.svg')}`
+      ),
+      relay,
+      svgFetch
+    );
+    assert.equal(svgRes.status, 415);
 
     const streamBytes = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
     const mockFetch: typeof fetch = async () => {
@@ -159,6 +229,8 @@ describe('Cloudflare Worker core', () => {
     );
     assert.equal(okRes.status, 200);
     assert.equal(okRes.headers.get('content-type'), 'image/gif');
+    assert.equal(okRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(okRes.headers.get('content-security-policy'), 'sandbox');
     assert.equal(okRes.headers.get('access-control-allow-origin'), '*');
     const received = new Uint8Array(await okRes.arrayBuffer());
     assert.deepEqual(received, streamBytes);

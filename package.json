@@ -9,6 +9,7 @@
     "dev": "node esbuild.config.mjs --watch",
     "server": "node src/server/index.ts",
     "configure": "node scripts/configure-worker-url.mjs",
+    "package:extension": "node scripts/package-extension.mjs",
     "assets": "node scripts/generate-assets.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts"
