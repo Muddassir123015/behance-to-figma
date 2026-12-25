@@ -1,0 +1,26 @@
+{
+  "name": "CaseStudy Importer for Behance (Dev)",
+  "id": "behance-to-figma-importer",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "https://casestudy-importer-behance.workers.dev",
+      "https://mir-s3-cdn-cf.behance.net",
+      "https://mir-cdn.behance.net",
+      "https://pps.services.adobe.com",
+      "https://www.behance.net",
+      "https://behance.net"
+    ],
+    "devAllowedDomains": [
+      "http://localhost:4317",
+      "http://127.0.0.1:4317",
+      "http://localhost:8787",
+      "http://127.0.0.1:8787"
+    ],
+    "reasoning": "Development manifest adding local companion server and wrangler dev URLs alongside production CDN domains."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "behance-to-figma",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Figma plugin to import Behance case studies (images, animated GIFs, videos, photo grids, text, embeds) with exact visual hierarchy.",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "dev": "node esbuild.config.mjs --watch",
+    "server": "node src/server/index.ts",
+    "configure": "node scripts/configure-worker-url.mjs",
+    "assets": "node scripts/generate-assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.109.0",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}

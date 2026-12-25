@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CaseStudy Importer for Behance</title>
+    <!-- INLINE_CSS -->
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="brand">
+          <div class="brand-mark">CS</div>
+          <div>
+            <div class="brand-title">CaseStudy Importer</div>
+            <div class="brand-sub">for Behance · Images · GIFs · Videos</div>
+          </div>
+        </div>
+        <button id="serverStatusBtn" class="server-pill" title="Click to re-check sync & media relay">
+          <span class="status-dot"></span>
+          <span id="serverStatusText">Checking…</span>
+        </button>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button id="tabLink" class="tab-btn active" role="tab" aria-selected="true">Import</button>
+        <button id="tabCapture" class="tab-btn" role="tab" aria-selected="false">Extension &amp; Paste</button>
+      </nav>
+
+      <!-- Tab 1: Sync Code + URL Import -->
+      <section id="panelLink" class="panel" role="tabpanel">
+        <div class="field">
+          <label class="field-label" for="syncCodeInput">Sync Code from Companion Chrome Extension</label>
+          <div class="sync-row">
+            <input
+              id="syncCodeInput"
+              class="input sync-input"
+              type="text"
+              maxlength="7"
+              placeholder="K7X-4M9"
+              autocomplete="off"
+            />
+            <button id="loadCodeBtn" class="btn btn-primary" style="flex:0 0 auto;min-width:96px;">Load Code</button>
+          </div>
+        </div>
+
+        <div class="divider-row"><span>or paste Behance link</span></div>
+
+        <div class="field">
+          <label class="field-label" for="behanceUrlInput">Behance Case Study URL</label>
+          <input
+            id="behanceUrlInput"
+            class="input"
+            type="url"
+            placeholder="https://www.behance.net/gallery/123456789/Case-Study"
+            autocomplete="off"
+          />
+        </div>
+        <button id="fetchUrlBtn" class="btn btn-secondary">Fetch URL</button>
+        <div class="hint">
+          Direct URL fetches may be blocked by Behance browser verification. Use the 1-click Chrome Extension for guaranteed imports of images, GIFs, videos, and exact grids.
+        </div>
+      </section>
+
+      <!-- Tab 2: Companion Extension, Bookmarklet & Paste -->
+      <section id="panelCapture" class="panel hidden" role="tabpanel">
+        <div class="capture-step">
+          <div class="step-title">
+            <span class="step-num">1</span>
+            <span>Recommended: 1-Click Chrome Extension</span>
+          </div>
+          <div class="hint">
+            Open your Behance case study in Chrome, click the <strong>CaseStudy Capture</strong> extension icon, and paste the 6-character Sync Code into the <strong>Import</strong> tab.
+          </div>
+        </div>
+
+        <div class="capture-step">
+          <div class="step-title">
+            <span class="step-num">2</span>
+            <span>Or use Bookmarklet / Console Script</span>
+          </div>
+          <div class="btn-row">
+            <button id="copyScriptBtn" class="btn btn-secondary">Copy Console Script</button>
+            <a id="bookmarkletLink" class="btn btn-secondary bookmarklet-link" href="#">Drag Bookmarklet</a>
+          </div>
+          <div class="hint">
+            Drag to your bookmarks bar or paste into DevTools Console on the Behance page to get a Sync Code or copy JSON automatically.
+          </div>
+        </div>
+
+        <div class="capture-step">
+          <div class="step-title">
+            <span class="step-num">3</span>
+            <span>Or paste JSON / HTML directly</span>
+          </div>
+          <textarea
+            id="pasteInput"
+            class="textarea"
+            placeholder='Paste extracted behance-to-figma-v1 JSON, #beconfig-store_state JSON, or full page HTML here…'
+          ></textarea>
+          <button id="parsePasteBtn" class="btn btn-primary">Parse &amp; Preview</button>
+        </div>
+      </section>
+
+      <!-- Status Banner -->
+      <div id="statusBanner" class="banner hidden">
+        <span id="statusBannerText"></span>
+        <button id="bannerActionBtn" class="btn btn-secondary hidden" style="align-self:flex-start;padding:5px 9px;font-size:11px;"></button>
+      </div>
+
+      <!-- Case Study Preview & Options -->
+      <section id="previewCard" class="card hidden">
+        <div class="study-header">
+          <div style="min-width:0;">
+            <div id="studyTitle" class="study-title">—</div>
+            <div id="studyAuthor" class="study-author">—</div>
+          </div>
+          <div class="canvas-swatch" title="Detected canvas background color">
+            <span id="swatchBox" class="swatch-box"></span>
+            <span id="swatchText">#FFFFFF</span>
+          </div>
+        </div>
+
+        <div id="studyBadges" class="badges"></div>
+
+        <button id="optionsToggleBtn" class="options-toggle" type="button">
+          <span>Import Options</span>
+          <span id="optionsChevron">▸</span>
+        </button>
+
+        <div id="optionsBody" class="options-grid hidden">
+          <div class="inline-fields">
+            <label class="field">
+              <span class="field-label">Canvas Width (px)</span>
+              <input id="optWidth" class="input" type="number" min="320" max="4000" step="20" value="1400" />
+            </label>
+            <label class="field">
+              <span class="field-label">Module Gap (px, auto if empty)</span>
+              <input id="optSpacing" class="input" type="number" min="0" max="400" step="2" placeholder="Auto" />
+            </label>
+          </div>
+
+          <div class="checks">
+            <label class="check"><input id="optImages" type="checkbox" checked /> Images</label>
+            <label class="check"><input id="optGifs" type="checkbox" checked /> Animated GIFs</label>
+            <label class="check"><input id="optVideos" type="checkbox" checked /> Videos (MP4/WebM)</label>
+            <label class="check"><input id="optText" type="checkbox" checked /> Text Blocks</label>
+            <label class="check"><input id="optEmbeds" type="checkbox" checked /> Embeds</label>
+            <label class="check"><input id="optSlice" type="checkbox" checked /> Slice &gt;4096px</label>
+          </div>
+
+          <label class="field">
+            <span class="field-label">Sync &amp; Media Relay URL</span>
+            <input id="optProxyUrl" class="input" type="url" value="https://casestudy-importer-behance.workers.dev" />
+          </label>
+        </div>
+
+        <button id="importBtn" class="btn btn-primary">Import to Figma</button>
+      </section>
+
+      <!-- Progress -->
+      <section id="progressCard" class="progress-card hidden">
+        <div class="progress-top">
+          <span id="progressLabel">Preparing import…</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <button id="cancelImportBtn" class="btn btn-secondary" style="align-self:flex-end;padding:5px 10px;font-size:11px;">Cancel</button>
+      </section>
+
+      <!-- Final Report -->
+      <section id="reportCard" class="banner success hidden">
+        <strong id="reportTitle">Import complete</strong>
+        <span id="reportSummary"></span>
+        <ul id="reportWarnings" class="warnings-list hidden"></ul>
+      </section>
+
+      <footer class="footer">
+        Native video fills require a paid Figma team · Starter plans get poster frames.
+        <br />
+        <a id="privacyLink" class="footer-link" href="https://casestudy-importer-behance.workers.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+        · Captures auto-delete after 10 min.
+      </footer>
+    </div>
+    <!-- INLINE_JS -->
+  </body>
+</html>

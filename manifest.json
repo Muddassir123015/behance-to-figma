@@ -1,0 +1,20 @@
+{
+  "name": "CaseStudy Importer for Behance",
+  "id": "behance-to-figma-importer",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "https://casestudy-importer-behance.workers.dev",
+      "https://mir-s3-cdn-cf.behance.net",
+      "https://mir-cdn.behance.net",
+      "https://pps.services.adobe.com",
+      "https://www.behance.net",
+      "https://behance.net"
+    ],
+    "reasoning": "Fetches Behance case study media assets (images, GIFs, videos) directly from Behance/Adobe CDNs, streams CORS-restricted media via the Cloudflare Worker relay, and retrieves temporary 10-minute captures pushed from the optional companion Chrome Extension."
+  }
+}

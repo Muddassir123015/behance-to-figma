@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>CaseStudy Capture</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="popup">
+      <div class="header">
+        <div class="mark">CS</div>
+        <div>
+          <div class="title">CaseStudy Capture</div>
+          <div class="sub">Behance → Figma Companion</div>
+        </div>
+      </div>
+
+      <div id="tabStatus" class="status">Checking active tab…</div>
+
+      <button id="captureBtn" class="btn btn-primary" disabled>Capture Case Study</button>
+
+      <div id="resultCard" class="card hidden">
+        <div id="studyTitle" class="study-title">—</div>
+        <div id="studyMeta" class="study-meta">—</div>
+
+        <div id="codeBox" class="code-box hidden">
+          <div class="code-label">Paste this Sync Code into Figma</div>
+          <div id="syncCodeValue" class="code-value">---</div>
+          <div class="btn-row">
+            <button id="copyCodeBtn" class="btn btn-primary">Copy Sync Code</button>
+          </div>
+          <div class="hint">Expires automatically after 10 minutes.</div>
+        </div>
+
+        <button id="copyJsonBtn" class="btn btn-secondary">Copy Raw JSON (Offline Fallback)</button>
+      </div>
+
+      <div id="errorBox" class="error hidden"></div>
+
+      <details class="settings">
+        <summary>Relay URL</summary>
+        <input id="relayUrlInput" class="input" type="url" placeholder="https://your-worker.workers.dev" />
+      </details>
+    </div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
