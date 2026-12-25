@@ -15,8 +15,10 @@ Everything is deployed on your free Cloudflare Workers relay and synced to GitHu
 3. If prompted to replace the placeholder `"id"`, let Figma generate a real numeric Plugin ID (or copy the ID from **New plugin…** into `manifest.json`).
 4. Upload artwork from `Documents/CaseStudy-Importer-Behance/assets/community/`:
    - **Icon (`128×128` PNG)**: `icon-128.png`
-   - **Cover (`1920×960` PNG/JPG, 2:1)**: `cover-1920x960.png`
-   - *(Optional Slides 2–3, `1920×960`)*: Screenshot of an imported Behance case study inside Figma and the 1-click Chrome Extension flow.
+   - **Cover (`1920×960` PNG)**: `cover-1920x960.png`
+   - **Slide 2 (`1920×960` PNG)**: `slide-2-workflow-1920x960.png`
+   - **Slide 3 (`1920×960` PNG)**: `slide-3-features-1920x960.png`
+   - **Slide 4 (`1920×960` PNG)**: `slide-4-marquee-1920x960.png`
 5. Listing metadata:
    - **Name**: `Behance to Figma`
    - **Tagline**: `Import Behance case studies—4K images, animated GIFs, videos & photo grids—in exact hierarchy.`
@@ -40,17 +42,20 @@ Everything is deployed on your free Cloudflare Workers relay and synced to GitHu
 2. Click **New item** and upload:
    - **`/Users/mac/Documents/CaseStudy-Importer-Behance/casestudy-capture-chrome-extension.zip`**
    - *(To rebuild the ZIP anytime: `npm run package:extension`)*
-3. Store listing details:
+3. Upload artwork from `Documents/CaseStudy-Importer-Behance/assets/chrome-web-store/`:
+   - **Icon (`128×128` PNG)**: `icon-128.png`
+   - **Screenshot 1 (`1280×800` RGB PNG)**: `screenshot-1-workflow-1280x800.png`
+   - **Screenshot 2 (`1280×800` RGB PNG)**: `screenshot-2-features-1280x800.png`
+   - **Screenshot 3 (`1280×800` RGB PNG)**: `screenshot-3-sync-1280x800.png`
+   - **Small Promo Tile (`440×280` RGB PNG)**: `promo-small-440x280.png`
+   - **Marquee Promo Tile (`1400×560` RGB PNG)**: `promo-marquee-1400x560.png`
+4. Store listing details:
    - **Name**: `Behance to Figma`
    - **Summary**: `Capture open Behance case studies (4K images, GIFs, videos, photo grids) into a 6-character Sync Code for Figma.`
    - **Category**: `Productivity` / `Developer Tools`
-   - **Icon (`128×128` PNG)**: `assets/community/icon-128.png`
-   - **Screenshots (at least 1, recommended 2–3)**: **`1280×800`** px (`16:10`, 24-bit PNG or JPG, **no transparency / alpha channel**)
-   - **Small Promo Tile (optional)**: **`440×280`** px (PNG/JPG, **no transparency**)
-   - **Marquee Promo Tile (optional, featured only)**: **`1400×560`** px (PNG/JPG, **no transparency**)
    - **Homepage URL**: `https://github.com/Muddassir123015/casestudy-importer-behance`
    - **Privacy Policy URL**: `https://casestudy-importer-behance.muddassir123015.workers.dev/privacy`
-4. **Privacy tab — Single Purpose & Permission Justifications** (copy & paste):
+5. **Privacy tab — Single Purpose & Permission Justifications** (copy & paste):
    - **Single purpose**: Captures the structure and public media URLs of the currently active Behance case study tab when clicked by the user, generating a temporary 6-character Sync Code to import into Figma.
    - **`activeTab`**: Needed only when the user clicks the extension icon to identify and read the active Behance gallery tab.
    - **`scripting`**: Needed to run the on-demand page extractor script only after the user clicks **Capture for Figma**.
@@ -58,4 +63,4 @@ Everything is deployed on your free Cloudflare Workers relay and synced to GitHu
    - **Remote code**: `No` (all JavaScript is bundled inside the extension package).
    - **Data usage**: No personal data, browsing history, cookies, or credentials are collected, sold, or used for ads/analytics.
 
-5. Submit for review (typically 1–3 business days). Once approved, link the Chrome Web Store URL inside the Figma plugin's `ui.html` and Community listing!
+6. Submit for review (typically 1–3 business days). Once approved, link the Chrome Web Store URL inside the Figma plugin's `ui.html` and Community listing!
